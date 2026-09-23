@@ -1,0 +1,4059 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+(* Prepared by static text processing; no Wolfram evaluation performed. *)
+
+Notebook[{
+
+Cell["\<\
+Membrane tube: exponential error prefactor and post-threshold sweep\
+\>", "Title"],
+
+Cell["Run instructions", "Subtitle"],
+
+Cell["Use a fresh Mathematica kernel: the first input cell clears Global`*. Evaluate the definition cells in order through \"Direct prefactor construction\". Then optionally evaluate the fixed-state check. To run the sweep, evaluate its definitions, its separate start/resume cell, and finally the data-extraction cell. Evaluating the entire notebook starts the sweep; opening it does not. This release was prepared without executing the numerical calculations.", "Text"],
+
+Cell["Companion notebook for the fully nonlinear membrane-tube application in Section 5. The calculation constructs a numerically evaluated prefactor K(a) and evaluates the approximation-error bound K(a) Exp[-Sqrt[omega(a)] L] at L = 10. Historical outputs have been removed.", "Text"],
+
+Cell["1. Constitutive law and loading state", "Section"],
+
+Cell["\<\
+Set the numerical precision, define the Gent strain-energy function, and \
+construct the homogeneous far-field state (a, lambda). The coefficient omega \
+is the linearized spatial decay coefficient.\
+\>", "Text"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"ClearAll", "[", "\"\<Global`*\>\"", "]"}], ";", 
+  RowBox[{"wp", "=", "60"}], ";", 
+  RowBox[{"rootWorkingPrecision", "=", "45"}], ";", 
+  RowBox[{"accuracyGoal", "=", "20"}], ";", 
+  RowBox[{"precisionGoal", "=", "20"}], ";", 
+  RowBox[{"mu", "=", "1"}], ";", 
+  RowBox[{"Jm", "=", 
+   FractionBox["486", "5"]}], ";", 
+  RowBox[{"Clear", "[", 
+   RowBox[{"rho", ",", "eta"}], "]"}], ";", 
+  RowBox[{"wExpr", "=", 
+   RowBox[{
+    FractionBox["1", "2"], " ", 
+    RowBox[{"(", 
+     RowBox[{"-", 
+      RowBox[{"(", 
+       RowBox[{"mu", " ", "Jm"}], ")"}]}], ")"}], " ", 
+    RowBox[{"Log", "[", 
+     RowBox[{"1", "-", 
+      FractionBox[
+       RowBox[{
+        SuperscriptBox["rho", "2"], "+", 
+        SuperscriptBox["eta", "2"], "+", 
+        FractionBox["1", 
+         RowBox[{
+          SuperscriptBox["rho", "2"], " ", 
+          SuperscriptBox["eta", "2"]}]], "-", "3"}], "Jm"]}], "]"}]}]}], ";", 
+  
+  RowBox[{
+   RowBox[{"w", "[", 
+    RowBox[{"r_", ",", "l2_"}], "]"}], ":=", 
+   RowBox[{"Evaluate", "[", 
+    RowBox[{"wExpr", "/.", "\[VeryThinSpace]", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"rho", "\[Rule]", "r"}], ",", 
+       RowBox[{"eta", "\[Rule]", "l2"}]}], "}"}]}], "]"}]}], ";", 
+  RowBox[{
+   RowBox[{"w1", "[", 
+    RowBox[{"r_", ",", "l2_"}], "]"}], ":=", 
+   RowBox[{"Evaluate", "[", 
+    RowBox[{
+     RowBox[{
+      SubscriptBox["\[PartialD]", "rho"], "wExpr"}], "/.", "\[VeryThinSpace]", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"rho", "\[Rule]", "r"}], ",", 
+       RowBox[{"eta", "\[Rule]", "l2"}]}], "}"}]}], "]"}]}], ";", 
+  RowBox[{
+   RowBox[{"w2", "[", 
+    RowBox[{"r_", ",", "l2_"}], "]"}], ":=", 
+   RowBox[{"Evaluate", "[", 
+    RowBox[{
+     RowBox[{
+      SubscriptBox["\[PartialD]", "eta"], "wExpr"}], "/.", "\[VeryThinSpace]", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"rho", "\[Rule]", "r"}], ",", 
+       RowBox[{"eta", "\[Rule]", "l2"}]}], "}"}]}], "]"}]}], ";", 
+  RowBox[{
+   RowBox[{"w11", "[", 
+    RowBox[{"r_", ",", "l2_"}], "]"}], ":=", 
+   RowBox[{"Evaluate", "[", 
+    RowBox[{
+     RowBox[{
+      SubscriptBox["\[PartialD]", 
+       RowBox[{"{", 
+        RowBox[{"rho", ",", "2"}], "}"}]], "wExpr"}], "/.", 
+     "\[VeryThinSpace]", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"rho", "\[Rule]", "r"}], ",", 
+       RowBox[{"eta", "\[Rule]", "l2"}]}], "}"}]}], "]"}]}], ";", 
+  RowBox[{
+   RowBox[{"w12", "[", 
+    RowBox[{"r_", ",", "l2_"}], "]"}], ":=", 
+   RowBox[{"Evaluate", "[", 
+    RowBox[{
+     RowBox[{
+      SubscriptBox["\[PartialD]", 
+       RowBox[{"rho", ",", "eta"}]], "wExpr"}], "/.", "\[VeryThinSpace]", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"rho", "\[Rule]", "r"}], ",", 
+       RowBox[{"eta", "\[Rule]", "l2"}]}], "}"}]}], "]"}]}], ";", 
+  RowBox[{
+   RowBox[{"w22", "[", 
+    RowBox[{"r_", ",", "l2_"}], "]"}], ":=", 
+   RowBox[{"Evaluate", "[", 
+    RowBox[{
+     RowBox[{
+      SubscriptBox["\[PartialD]", 
+       RowBox[{"{", 
+        RowBox[{"eta", ",", "2"}], "}"}]], "wExpr"}], "/.", 
+     "\[VeryThinSpace]", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"rho", "\[Rule]", "r"}], ",", 
+       RowBox[{"eta", "\[Rule]", "l2"}]}], "}"}]}], "]"}]}], ";", 
+  RowBox[{
+   RowBox[{"pHom", "[", 
+    RowBox[{"r_", ",", "l2_"}], "]"}], ":=", 
+   FractionBox[
+    RowBox[{"w1", "[", 
+     RowBox[{"r", ",", "l2"}], "]"}], 
+    RowBox[{"r", " ", "l2"}]]}], ";", 
+  RowBox[{
+   RowBox[{"nHom", "[", 
+    RowBox[{"r_", ",", "l2_"}], "]"}], ":=", 
+   RowBox[{
+    RowBox[{"w2", "[", 
+     RowBox[{"r", ",", "l2"}], "]"}], "-", 
+    FractionBox[
+     RowBox[{"r", " ", 
+      RowBox[{"w1", "[", 
+       RowBox[{"r", ",", "l2"}], "]"}]}], 
+     RowBox[{"2", " ", "l2"}]]}]}], ";", 
+  RowBox[{
+   RowBox[{"omegaFun", "[", 
+    RowBox[{"r_", ",", "l2_"}], "]"}], ":=", 
+   RowBox[{"-", 
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"r", " ", 
+         SuperscriptBox[
+          RowBox[{"(", 
+           RowBox[{
+            RowBox[{"w1", "[", 
+             RowBox[{"r", ",", "l2"}], "]"}], "-", 
+            RowBox[{"l2", " ", 
+             RowBox[{"w12", "[", 
+              RowBox[{"r", ",", "l2"}], "]"}]}]}], ")"}], "2"]}], "+", 
+        RowBox[{
+         SuperscriptBox["l2", "2"], " ", 
+         RowBox[{"w22", "[", 
+          RowBox[{"r", ",", "l2"}], "]"}], " ", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"w1", "[", 
+            RowBox[{"r", ",", "l2"}], "]"}], "-", 
+           RowBox[{"r", " ", 
+            RowBox[{"w11", "[", 
+             RowBox[{"r", ",", "l2"}], "]"}]}]}], ")"}]}]}], ")"}], "/", 
+      RowBox[{"(", 
+       RowBox[{"r", " ", "l2", " ", 
+        RowBox[{"w2", "[", 
+         RowBox[{"r", ",", "l2"}], "]"}], " ", 
+        RowBox[{"w22", "[", 
+         RowBox[{"r", ",", "l2"}], "]"}]}], ")"}]}], ")"}]}]}], ";", 
+  RowBox[{
+   RowBox[{"lambdaFromAxialForce", "[", 
+    RowBox[{
+     RowBox[{"aIn_", "?", "NumericQ"}], ",", 
+     RowBox[{"nIn_", "?", "NumericQ"}], ",", 
+     RowBox[{"lambdaGuess_", "?", "NumericQ"}]}], "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"aa", ",", "nn", ",", "ll0", ",", "ll"}], "}"}], ",", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"aa", ",", "nn", ",", "ll0"}], "}"}], "=", 
+       RowBox[{"N", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"aIn", ",", "nIn", ",", "lambdaGuess"}], "}"}], ",", "wp"}],
+         "]"}]}], ";", 
+      RowBox[{"ll", "/.", "\[VeryThinSpace]", 
+       RowBox[{"Quiet", "[", 
+        RowBox[{
+         RowBox[{"FindRoot", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"nHom", "[", 
+             RowBox[{"aa", ",", "ll"}], "]"}], "\[Equal]", "nn"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"ll", ",", "ll0"}], "}"}], ",", 
+           RowBox[{"WorkingPrecision", "\[Rule]", "rootWorkingPrecision"}], ",", 
+           RowBox[{"AccuracyGoal", "\[Rule]", "accuracyGoal"}], ",", 
+           RowBox[{"PrecisionGoal", "\[Rule]", "precisionGoal"}], ",", 
+           RowBox[{"MaxIterations", "\[Rule]", "100"}]}], "]"}], ",", 
+         StyleBox[
+          RowBox[{"FindRoot", "::", "precw"}], "MessageName"]}], "]"}]}]}]}], 
+    "]"}]}], ";", 
+  RowBox[{
+   RowBox[{"makeState", "[", 
+    RowBox[{
+     RowBox[{"aIn_", "?", "NumericQ"}], ",", 
+     RowBox[{"lambdaIn_", "?", "NumericQ"}], ",", 
+     RowBox[{"nIn_", ":", "0"}], ",", 
+     RowBox[{"warnIfNonpositive_", ":", "True"}]}], "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"aa", ",", "ll", ",", "nn", ",", "pp", ",", "om"}], "}"}], ",", 
+     
+     RowBox[{
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"aa", ",", "ll", ",", "nn"}], "}"}], "=", 
+       RowBox[{"N", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"aIn", ",", "lambdaIn", ",", "nIn"}], "}"}], ",", "wp"}], 
+        "]"}]}], ";", 
+      RowBox[{"pp", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{
+         RowBox[{"pHom", "[", 
+          RowBox[{"aa", ",", "ll"}], "]"}], ",", "wp"}], "]"}]}], ";", 
+      RowBox[{"om", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{
+         RowBox[{"omegaFun", "[", 
+          RowBox[{"aa", ",", "ll"}], "]"}], ",", "wp"}], "]"}]}], ";", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"TrueQ", "[", "warnIfNonpositive", "]"}], "&&", 
+         RowBox[{"!", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"om", ">", "0"}], "]"}]}]}], ",", 
+        RowBox[{
+        "Print", 
+         "[", "\"\<Warning: omega is not positive at the selected far-field \
+state.\>\"", "]"}]}], "]"}], ";", 
+      RowBox[{"Association", "[", 
+       RowBox[{
+        RowBox[{"\"\<a\>\"", "\[Rule]", "aa"}], ",", 
+        RowBox[{"\"\<lambda\>\"", "\[Rule]", "ll"}], ",", 
+        RowBox[{"\"\<P\>\"", "\[Rule]", "pp"}], ",", 
+        RowBox[{"\"\<N\>\"", "\[Rule]", "nn"}], ",", 
+        RowBox[{"\"\<omega\>\"", "\[Rule]", "om"}]}], "]"}]}]}], "]"}]}], ";", 
+  RowBox[{
+   RowBox[{"makeStateFromAxialForce", "[", 
+    RowBox[{
+     RowBox[{"aIn_", "?", "NumericQ"}], ",", 
+     RowBox[{"nIn_", "?", "NumericQ"}], ",", 
+     RowBox[{"lambdaGuess_", "?", "NumericQ"}]}], "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", "ll", "}"}], ",", 
+     RowBox[{
+      RowBox[{"ll", "=", 
+       RowBox[{"lambdaFromAxialForce", "[", 
+        RowBox[{"aIn", ",", "nIn", ",", "lambdaGuess"}], "]"}]}], ";", 
+      RowBox[{"makeState", "[", 
+       RowBox[{"aIn", ",", "ll", ",", "nIn"}], "]"}]}]}], "]"}]}], ";", 
+  RowBox[{
+   RowBox[{"axialResultant", "[", 
+    RowBox[{
+     RowBox[{"r_", "?", "NumericQ"}], ",", "state_Association"}], "]"}], ":=", 
+   RowBox[{
+    RowBox[{"state", "[", "\"\<N\>\"", "]"}], "+", 
+    RowBox[{
+     FractionBox["1", "2"], " ", 
+     RowBox[{"state", "[", "\"\<P\>\"", "]"}], " ", 
+     SuperscriptBox["r", "2"]}]}]}], ";", 
+  RowBox[{
+   RowBox[{"turningAxialStretch", "[", 
+    RowBox[{
+     RowBox[{"rIn_", "?", "NumericQ"}], ",", "state_Association", ",", 
+     RowBox[{"zGuess_", "?", "NumericQ"}]}], "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"rr", ",", "zz0", ",", "zz"}], "}"}], ",", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"rr", ",", "zz0"}], "}"}], "=", 
+       RowBox[{"N", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"rIn", ",", "zGuess"}], "}"}], ",", "wp"}], "]"}]}], ";", 
+      RowBox[{"zz", "/.", "\[VeryThinSpace]", 
+       RowBox[{"Quiet", "[", 
+        RowBox[{
+         RowBox[{"FindRoot", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"w2", "[", 
+             RowBox[{"rr", ",", "zz"}], "]"}], "\[Equal]", 
+            RowBox[{"axialResultant", "[", 
+             RowBox[{"rr", ",", "state"}], "]"}]}], ",", 
+           RowBox[{"{", 
+            RowBox[{"zz", ",", "zz0"}], "}"}], ",", 
+           RowBox[{"WorkingPrecision", "\[Rule]", "rootWorkingPrecision"}], ",", 
+           RowBox[{"AccuracyGoal", "\[Rule]", "accuracyGoal"}], ",", 
+           RowBox[{"PrecisionGoal", "\[Rule]", "precisionGoal"}], ",", 
+           RowBox[{"MaxIterations", "\[Rule]", "100"}]}], "]"}], ",", 
+         StyleBox[
+          RowBox[{"FindRoot", "::", "precw"}], "MessageName"]}], "]"}]}]}]}], 
+    "]"}]}], ";", 
+  RowBox[{
+   RowBox[{"firstIntegralValue", "[", 
+    RowBox[{
+     RowBox[{"r_", "?", "NumericQ"}], ",", 
+     RowBox[{"l2_", "?", "NumericQ"}]}], "]"}], ":=", 
+   RowBox[{
+    RowBox[{"w", "[", 
+     RowBox[{"r", ",", "l2"}], "]"}], "-", 
+    RowBox[{"l2", " ", 
+     RowBox[{"w2", "[", 
+      RowBox[{"r", ",", "l2"}], "]"}]}]}]}], ";"}]], "Input"],
+
+Cell["2. Finite-domain orbit and regularized length integral", "Section"],
+
+Cell["\<\
+For B = r(L)-a, the endpoint conditions determine the first-integral value. \
+The second turning point gives A = r(0)-a. The routine returns both the \
+direct integral for L and the regularized quantity Sqrt[omega] L + Log[B].\
+\>", "Text"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"orbitData", "[", 
+    RowBox[{"state_Association", ",", 
+     RowBox[{"BIn_", "?", "NumericQ"}], ",", 
+     RowBox[{"rPeakGuess_", "?", "NumericQ"}], ",", 
+     RowBox[{"zPeakGuess_", ":", "Automatic"}]}], "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "aa", ",", "ll", ",", "bb", ",", "pp", ",", "nn", ",", "om", ",", 
+       "rEnd", ",", "zEnd", ",", "hValue", ",", "rPeak0", ",", "zPeak0", ",", 
+       "rPeak", ",", "zPeak", ",", "aDev", ",", "l2At", ",", "l2Prime", ",", 
+       "radialSlope", ",", "radialSlopeSquarePrime", ",", "endpointSwitch", ",",
+        "lowerLengthLimit", ",", "upperLengthLimit", ",", "thetaJacobian", ",",
+        "lengthIntegrand", ",", "regularizedIntegrand", ",", "lDirect", ",", 
+       "regularizedValue", ",", "lFromRegularized", ",", "peakRules"}], "}"}],
+      ",", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"aa", ",", "ll", ",", "pp", ",", "nn", ",", "om"}], "}"}], "=", 
+       RowBox[{"Lookup", "[", 
+        RowBox[{"state", ",", 
+         RowBox[{"{", 
+          
+          RowBox[{"\"\<a\>\"", ",", "\"\<lambda\>\"", ",", "\"\<P\>\"", 
+           ",", "\"\<N\>\"", ",", "\"\<omega\>\""}], "}"}]}], "]"}]}], ";", 
+      RowBox[{"bb", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{"BIn", ",", "wp"}], "]"}]}], ";", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"!", 
+         RowBox[{"TrueQ", "[", 
+          RowBox[{"bb", ">", "0"}], "]"}]}], ",", 
+        RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", 
+      RowBox[{"rEnd", "=", 
+       RowBox[{"aa", "+", "bb"}]}], ";", 
+      RowBox[{"zEnd", "=", 
+       RowBox[{"turningAxialStretch", "[", 
+        RowBox[{"rEnd", ",", "state", ",", "ll"}], "]"}]}], ";", 
+      RowBox[{"hValue", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{
+         RowBox[{"firstIntegralValue", "[", 
+          RowBox[{"rEnd", ",", "zEnd"}], "]"}], ",", "wp"}], "]"}]}], ";", 
+      RowBox[{"rPeak0", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{"rPeakGuess", ",", "wp"}], "]"}]}], ";", 
+      RowBox[{"zPeak0", "=", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"zPeakGuess", "===", "Automatic"}], ",", "ll", ",", 
+         RowBox[{"N", "[", 
+          RowBox[{"zPeakGuess", ",", "wp"}], "]"}]}], "]"}]}], ";", 
+      RowBox[{"peakRules", "=", 
+       RowBox[{"Quiet", "[", 
+        RowBox[{
+         RowBox[{"FindRoot", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"w2", "[", 
+               RowBox[{"rPeak", ",", "zPeak"}], "]"}], "\[Equal]", 
+              RowBox[{"axialResultant", "[", 
+               RowBox[{"rPeak", ",", "state"}], "]"}]}], ",", 
+             RowBox[{
+              RowBox[{"firstIntegralValue", "[", 
+               RowBox[{"rPeak", ",", "zPeak"}], "]"}], "\[Equal]", 
+              "hValue"}]}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"rPeak", ",", "rPeak0"}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"zPeak", ",", "zPeak0"}], "}"}]}], "}"}], ",", 
+           RowBox[{"WorkingPrecision", "\[Rule]", "rootWorkingPrecision"}], ",", 
+           RowBox[{"AccuracyGoal", "\[Rule]", "accuracyGoal"}], ",", 
+           RowBox[{"PrecisionGoal", "\[Rule]", "precisionGoal"}], ",", 
+           RowBox[{"MaxIterations", "\[Rule]", "150"}]}], "]"}], ",", 
+         StyleBox[
+          RowBox[{"FindRoot", "::", "precw"}], "MessageName"]}], "]"}]}], ";", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"rPeak", ",", "zPeak"}], "}"}], "=", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"rPeak", ",", "zPeak"}], "}"}], "/.", "\[VeryThinSpace]", 
+        "peakRules"}]}], ";", 
+      RowBox[{"aDev", "=", 
+       RowBox[{"rPeak", "-", "aa"}]}], ";", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"!", 
+         RowBox[{"TrueQ", "[", 
+          RowBox[{"aDev", ">", "bb"}], "]"}]}], ",", 
+        RowBox[{
+         RowBox[{"Print", "[", 
+          
+          RowBox[{"\"\<The peak solver returned the endpoint root.  Supply a \
+larger \>\"", "<>", "\"\<rPeakGuess (and, if necessary, zPeakGuess).\>\""}], 
+          "]"}], ";", 
+         RowBox[{"Return", "[", "$Failed", "]"}]}]}], "]"}], ";", 
+      RowBox[{
+       RowBox[{"l2At", "[", 
+        RowBox[{"rIn_", "?", "NumericQ"}], "]"}], ":=", 
+       RowBox[{"Module", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"rr", ",", "seed", ",", "l2Var"}], "}"}], ",", 
+         RowBox[{
+          RowBox[{"rr", "=", 
+           RowBox[{"N", "[", 
+            RowBox[{"rIn", ",", "wp"}], "]"}]}], ";", 
+          RowBox[{"seed", "=", 
+           RowBox[{"zEnd", "+", 
+            FractionBox[
+             RowBox[{
+              RowBox[{"(", 
+               RowBox[{"zPeak", "-", "zEnd"}], ")"}], " ", 
+              RowBox[{"(", 
+               RowBox[{"rr", "-", "rEnd"}], ")"}]}], 
+             RowBox[{"rPeak", "-", "rEnd"}]]}]}], ";", 
+          RowBox[{"l2Var", "/.", "\[VeryThinSpace]", 
+           RowBox[{"Quiet", "[", 
+            RowBox[{
+             RowBox[{"FindRoot", "[", 
+              RowBox[{
+               RowBox[{
+                RowBox[{"firstIntegralValue", "[", 
+                 RowBox[{"rr", ",", "l2Var"}], "]"}], "\[Equal]", "hValue"}], 
+               ",", 
+               RowBox[{"{", 
+                RowBox[{"l2Var", ",", "seed"}], "}"}], ",", 
+               RowBox[{
+               "WorkingPrecision", "\[Rule]", "rootWorkingPrecision"}], ",", 
+               RowBox[{"AccuracyGoal", "\[Rule]", "accuracyGoal"}], ",", 
+               RowBox[{"PrecisionGoal", "\[Rule]", "precisionGoal"}], ",", 
+               RowBox[{"MaxIterations", "\[Rule]", "100"}]}], "]"}], ",", 
+             StyleBox[
+              RowBox[{"FindRoot", "::", "precw"}], "MessageName"]}], 
+            "]"}]}]}]}], "]"}]}], ";", 
+      RowBox[{
+       RowBox[{"radialSlope", "[", 
+        RowBox[{"rIn_", "?", "NumericQ"}], "]"}], ":=", 
+       RowBox[{"Module", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"rr", ",", "l2Value", ",", "ratio", ",", "radicand"}], 
+          "}"}], ",", 
+         RowBox[{
+          RowBox[{"rr", "=", 
+           RowBox[{"N", "[", 
+            RowBox[{"rIn", ",", "wp"}], "]"}]}], ";", 
+          RowBox[{"l2Value", "=", 
+           RowBox[{"l2At", "[", "rr", "]"}]}], ";", 
+          RowBox[{"ratio", "=", 
+           FractionBox[
+            RowBox[{"axialResultant", "[", 
+             RowBox[{"rr", ",", "state"}], "]"}], 
+            RowBox[{"w2", "[", 
+             RowBox[{"rr", ",", "l2Value"}], "]"}]]}], ";", 
+          RowBox[{"radicand", "=", 
+           RowBox[{"N", "[", 
+            RowBox[{
+             RowBox[{"1", "-", 
+              SuperscriptBox["ratio", "2"]}], ",", "wp"}], "]"}]}], ";", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"TrueQ", "[", 
+              RowBox[{"radicand", "<", "0"}], "]"}], "&&", 
+             RowBox[{
+              RowBox[{"Abs", "[", "radicand", "]"}], "<", 
+              SuperscriptBox["10", 
+               RowBox[{"-", "precisionGoal"}]]}]}], ",", 
+            RowBox[{"radicand", "=", "0"}]}], "]"}], ";", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"TrueQ", "[", 
+             RowBox[{"radicand", "<", "0"}], "]"}], ",", 
+            RowBox[{
+             RowBox[{"Print", "[", 
+              RowBox[{"\"\<Negative radial-slope radicand at r = \>\"", ",", 
+               RowBox[{"N", "[", 
+                RowBox[{"rr", ",", "12"}], "]"}]}], "]"}], ";", 
+             RowBox[{"Return", "[", "Indeterminate", "]"}]}]}], "]"}], ";", 
+          RowBox[{"l2Value", " ", 
+           SqrtBox["radicand"]}]}]}], "]"}]}], ";", 
+      RowBox[{
+       RowBox[{"l2Prime", "[", 
+        RowBox[{
+         RowBox[{"rIn_", "?", "NumericQ"}], ",", 
+         RowBox[{"l2In_", "?", "NumericQ"}]}], "]"}], ":=", 
+       FractionBox[
+        RowBox[{
+         RowBox[{"w1", "[", 
+          RowBox[{"rIn", ",", "l2In"}], "]"}], "-", 
+         RowBox[{"l2In", " ", 
+          RowBox[{"w12", "[", 
+           RowBox[{"rIn", ",", "l2In"}], "]"}]}]}], 
+        RowBox[{"l2In", " ", 
+         RowBox[{"w22", "[", 
+          RowBox[{"rIn", ",", "l2In"}], "]"}]}]]}], ";", 
+      RowBox[{
+       RowBox[{"radialSlopeSquarePrime", "[", 
+        RowBox[{
+         RowBox[{"rIn_", "?", "NumericQ"}], ",", 
+         RowBox[{"l2In_", "?", "NumericQ"}]}], "]"}], ":=", 
+       RowBox[{"Module", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "rr", ",", "ss", ",", "sp", ",", "tr", ",", "trp", ",", "w2Value", ",",
+            "w2Along", ",", "ratio"}], "}"}], ",", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"rr", ",", "ss"}], "}"}], "=", 
+           RowBox[{"N", "[", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"rIn", ",", "l2In"}], "}"}], ",", "wp"}], "]"}]}], ";", 
+          
+          RowBox[{"sp", "=", 
+           RowBox[{"l2Prime", "[", 
+            RowBox[{"rr", ",", "ss"}], "]"}]}], ";", 
+          RowBox[{"tr", "=", 
+           RowBox[{"axialResultant", "[", 
+            RowBox[{"rr", ",", "state"}], "]"}]}], ";", 
+          RowBox[{"trp", "=", 
+           RowBox[{"pp", " ", "rr"}]}], ";", 
+          RowBox[{"w2Value", "=", 
+           RowBox[{"w2", "[", 
+            RowBox[{"rr", ",", "ss"}], "]"}]}], ";", 
+          RowBox[{"w2Along", "=", 
+           RowBox[{
+            RowBox[{"w12", "[", 
+             RowBox[{"rr", ",", "ss"}], "]"}], "+", 
+            RowBox[{
+             RowBox[{"w22", "[", 
+              RowBox[{"rr", ",", "ss"}], "]"}], " ", "sp"}]}]}], ";", 
+          RowBox[{"ratio", "=", 
+           FractionBox["tr", "w2Value"]}], ";", 
+          RowBox[{
+           RowBox[{"2", " ", "ss", " ", "sp", " ", 
+            RowBox[{"(", 
+             RowBox[{"1", "-", 
+              SuperscriptBox["ratio", "2"]}], ")"}]}], "-", 
+           RowBox[{"2", " ", 
+            SuperscriptBox["ss", "2"], " ", "ratio", " ", 
+            RowBox[{"(", 
+             RowBox[{
+              FractionBox["trp", "w2Value"], "-", 
+              FractionBox[
+               RowBox[{"tr", " ", "w2Along"}], 
+               SuperscriptBox["w2Value", "2"]]}], ")"}]}]}]}]}], "]"}]}], ";", 
+      RowBox[{"lowerLengthLimit", "=", 
+       FractionBox[
+        RowBox[{"2", " ", 
+         SqrtBox[
+          RowBox[{"aDev", "-", "bb"}]]}], 
+        SqrtBox[
+         RowBox[{"radialSlopeSquarePrime", "[", 
+          RowBox[{"rEnd", ",", "zEnd"}], "]"}]]]}], ";", 
+      RowBox[{"upperLengthLimit", "=", 
+       FractionBox[
+        RowBox[{"2", " ", 
+         SqrtBox[
+          RowBox[{"aDev", "-", "bb"}]]}], 
+        SqrtBox[
+         RowBox[{"-", 
+          RowBox[{"radialSlopeSquarePrime", "[", 
+           RowBox[{"rPeak", ",", "zPeak"}], "]"}]}]]]}], ";", 
+      RowBox[{"endpointSwitch", "=", 
+       RowBox[{"Min", "[", 
+        RowBox[{
+         FractionBox["1", 
+          SuperscriptBox["10", "14"]], ",", 
+         FractionBox[
+          SqrtBox["bb"], 
+          SuperscriptBox["10", "8"]]}], "]"}]}], ";", 
+      RowBox[{
+       RowBox[{"thetaJacobian", "[", 
+        RowBox[{"theta_", "?", "NumericQ"}], "]"}], ":=", 
+       RowBox[{"2", " ", 
+        RowBox[{"(", 
+         RowBox[{"aDev", "-", "bb"}], ")"}], " ", 
+        RowBox[{"Sin", "[", "theta", "]"}], " ", 
+        RowBox[{"Cos", "[", "theta", "]"}]}]}], ";", 
+      RowBox[{
+       RowBox[{"lengthIntegrand", "[", 
+        RowBox[{"theta_", "?", "NumericQ"}], "]"}], ":=", 
+       RowBox[{"Module", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"x", ",", "jac", ",", "slope"}], "}"}], ",", 
+         RowBox[{
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"Abs", "[", "theta", "]"}], "<", "endpointSwitch"}], ",", 
+            RowBox[{"Return", "[", "lowerLengthLimit", "]"}]}], "]"}], ";", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"Abs", "[", 
+              RowBox[{
+               FractionBox["\[Pi]", "2"], "-", "theta"}], "]"}], "<", 
+             "endpointSwitch"}], ",", 
+            RowBox[{"Return", "[", "upperLengthLimit", "]"}]}], "]"}], ";", 
+          RowBox[{"jac", "=", 
+           RowBox[{"thetaJacobian", "[", "theta", "]"}]}], ";", 
+          RowBox[{"x", "=", 
+           RowBox[{"bb", "+", 
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"aDev", "-", "bb"}], ")"}], " ", 
+             SuperscriptBox[
+              RowBox[{"Sin", "[", "theta", "]"}], "2"]}]}]}], ";", 
+          RowBox[{"slope", "=", 
+           RowBox[{"radialSlope", "[", 
+            RowBox[{"aa", "+", "x"}], "]"}]}], ";", 
+          FractionBox["jac", "slope"]}]}], "]"}]}], ";", 
+      RowBox[{
+       RowBox[{"regularizedIntegrand", "[", 
+        RowBox[{"theta_", "?", "NumericQ"}], "]"}], ":=", 
+       RowBox[{"Module", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"x", ",", "jac", ",", "slope"}], "}"}], ",", 
+         RowBox[{
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"Abs", "[", "theta", "]"}], "<", "endpointSwitch"}], ",", 
+            RowBox[{"Return", "[", 
+             RowBox[{
+              SqrtBox["om"], " ", "lowerLengthLimit"}], "]"}]}], "]"}], ";", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"Abs", "[", 
+              RowBox[{
+               FractionBox["\[Pi]", "2"], "-", "theta"}], "]"}], "<", 
+             "endpointSwitch"}], ",", 
+            RowBox[{"Return", "[", 
+             RowBox[{
+              SqrtBox["om"], " ", "upperLengthLimit"}], "]"}]}], "]"}], ";", 
+          RowBox[{"jac", "=", 
+           RowBox[{"thetaJacobian", "[", "theta", "]"}]}], ";", 
+          RowBox[{"x", "=", 
+           RowBox[{"bb", "+", 
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"aDev", "-", "bb"}], ")"}], " ", 
+             SuperscriptBox[
+              RowBox[{"Sin", "[", "theta", "]"}], "2"]}]}]}], ";", 
+          RowBox[{"slope", "=", 
+           RowBox[{"radialSlope", "[", 
+            RowBox[{"aa", "+", "x"}], "]"}]}], ";", 
+          RowBox[{"jac", " ", 
+           RowBox[{"(", 
+            RowBox[{
+             FractionBox[
+              SqrtBox["om"], "slope"], "-", 
+             FractionBox["1", "x"]}], ")"}]}]}]}], "]"}]}], ";", 
+      RowBox[{"lDirect", "=", 
+       RowBox[{"Quiet", "[", 
+        RowBox[{
+         RowBox[{"NIntegrate", "[", 
+          RowBox[{
+           RowBox[{"lengthIntegrand", "[", "theta", "]"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"theta", ",", "0", ",", 
+             FractionBox["\[Pi]", "2"]}], "}"}], ",", 
+           RowBox[{"WorkingPrecision", "\[Rule]", "wp"}], ",", 
+           RowBox[{"AccuracyGoal", "\[Rule]", "accuracyGoal"}], ",", 
+           RowBox[{"PrecisionGoal", "\[Rule]", "precisionGoal"}], ",", 
+           RowBox[{"MaxRecursion", "\[Rule]", "30"}], ",", 
+           RowBox[{"Method", "\[Rule]", 
+            RowBox[{"{", 
+             RowBox[{"\"\<GlobalAdaptive\>\"", ",", 
+              RowBox[{"\"\<SymbolicProcessing\>\"", "\[Rule]", "0"}]}], 
+             "}"}]}]}], "]"}], ",", 
+         StyleBox[
+          RowBox[{"NIntegrate", "::", "slwcon"}], "MessageName"]}], "]"}]}], ";", 
+      RowBox[{"regularizedValue", "=", 
+       RowBox[{
+        RowBox[{"Log", "[", "aDev", "]"}], "+", 
+        RowBox[{"Quiet", "[", 
+         RowBox[{
+          RowBox[{"NIntegrate", "[", 
+           RowBox[{
+            RowBox[{"regularizedIntegrand", "[", "theta", "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"theta", ",", "0", ",", 
+              FractionBox["\[Pi]", "2"]}], "}"}], ",", 
+            RowBox[{"WorkingPrecision", "\[Rule]", "wp"}], ",", 
+            RowBox[{"AccuracyGoal", "\[Rule]", "accuracyGoal"}], ",", 
+            RowBox[{"PrecisionGoal", "\[Rule]", "precisionGoal"}], ",", 
+            RowBox[{"MaxRecursion", "\[Rule]", "30"}], ",", 
+            RowBox[{"Method", "\[Rule]", 
+             RowBox[{"{", 
+              RowBox[{"\"\<GlobalAdaptive\>\"", ",", 
+               RowBox[{"\"\<SymbolicProcessing\>\"", "\[Rule]", "0"}]}], 
+              "}"}]}]}], "]"}], ",", 
+          StyleBox[
+           RowBox[{"NIntegrate", "::", "slwcon"}], "MessageName"]}], 
+         "]"}]}]}], ";", 
+      RowBox[{"lFromRegularized", "=", 
+       FractionBox[
+        RowBox[{"regularizedValue", "-", 
+         RowBox[{"Log", "[", "bb", "]"}]}], 
+        SqrtBox["om"]]}], ";", 
+      RowBox[{"Association", "[", 
+       RowBox[{
+        RowBox[{"\"\<B\>\"", "\[Rule]", "bb"}], ",", 
+        RowBox[{"\"\<A\>\"", "\[Rule]", "aDev"}], ",", 
+        RowBox[{"\"\<rEnd\>\"", "\[Rule]", "rEnd"}], ",", 
+        RowBox[{"\"\<rPeak\>\"", "\[Rule]", "rPeak"}], ",", 
+        RowBox[{"\"\<zEnd\>\"", "\[Rule]", "zEnd"}], ",", 
+        RowBox[{"\"\<zPeak\>\"", "\[Rule]", "zPeak"}], ",", 
+        RowBox[{"\"\<H\>\"", "\[Rule]", "hValue"}], ",", 
+        RowBox[{"\"\<omega\>\"", "\[Rule]", "om"}], ",", 
+        RowBox[{"\"\<L\>\"", "\[Rule]", "lDirect"}], ",", 
+        RowBox[{"\"\<sqrtOmegaLPlusLogB\>\"", "\[Rule]", "regularizedValue"}],
+         ",", 
+        RowBox[{"\"\<LFromRegularized\>\"", "\[Rule]", "lFromRegularized"}], ",", 
+        RowBox[{"\"\<consistencyError\>\"", "\[Rule]", 
+         RowBox[{"lDirect", "-", "lFromRegularized"}]}]}], "]"}]}]}], "]"}]}],
+   ";"}]], "Input"],
+
+Cell["3. Continuation in the endpoint deviation B", "Section"],
+
+Cell["\<\
+The preceding upper turning point is used as the initial guess at the next, \
+smaller value of B, keeping the computation on the same finite-domain branch.\
+\
+\>", "Text"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"traceBRelation", "[", 
+     RowBox[{"state_Association", ",", "bValues_List", ",", 
+      RowBox[{"initialRPeakGuess_", "?", "NumericQ"}], ",", 
+      RowBox[{"initialZPeakGuess_", "?", "NumericQ"}], ",", 
+      RowBox[{"printRows_", ":", "True"}]}], "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"rGuess", ",", "zGuess", ",", "current", ",", "collected"}], 
+       "}"}], ",", 
+      RowBox[{
+       RowBox[{"rGuess", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"initialRPeakGuess", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"zGuess", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"initialZPeakGuess", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"collected", "=", 
+        RowBox[{
+         RowBox[{"Reap", "[", 
+          RowBox[{"Do", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"current", "=", 
+              RowBox[{"orbitData", "[", 
+               RowBox[{"state", ",", "bValue", ",", "rGuess", ",", "zGuess"}],
+                "]"}]}], ";", 
+             RowBox[{"If", "[", 
+              RowBox[{
+               RowBox[{"current", "===", "$Failed"}], ",", 
+               RowBox[{"Break", "[", "]"}]}], "]"}], ";", 
+             RowBox[{"Sow", "[", "current", "]"}], ";", 
+             RowBox[{"rGuess", "=", 
+              RowBox[{"current", "[", "\"\<rPeak\>\"", "]"}]}], ";", 
+             RowBox[{"zGuess", "=", 
+              RowBox[{"current", "[", "\"\<zPeak\>\"", "]"}]}], ";", 
+             RowBox[{"If", "[", 
+              RowBox[{
+               RowBox[{"TrueQ", "[", "printRows", "]"}], ",", 
+               RowBox[{"Print", "[", 
+                RowBox[{"N", "[", 
+                 RowBox[{
+                  RowBox[{"Lookup", "[", 
+                   RowBox[{"current", ",", 
+                    RowBox[{"{", 
+                    
+                    RowBox[{"\"\<B\>\"", ",", "\"\<A\>\"", ",", "\"\<L\>\"", 
+                    ",", "\"\<sqrtOmegaLPlusLogB\>\"", 
+                    ",", "\"\<consistencyError\>\""}], "}"}]}], "]"}], ",", 
+                  "12"}], "]"}], "]"}]}], "]"}]}], ",", 
+            RowBox[{"{", 
+             RowBox[{"bValue", ",", "bValues"}], "}"}]}], "]"}], "]"}], "\[LeftDoubleBracket]",
+          "2", "\[RightDoubleBracket]"}]}], ";", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"collected", "===", 
+          RowBox[{"{", "}"}]}], ",", 
+         RowBox[{"{", "}"}], ",", 
+         RowBox[{"First", "[", "collected", "]"}]}], "]"}]}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"lengthThresholdFromData", "[", 
+     RowBox[{"state_Association", ",", "orbitList_List", ",", 
+      RowBox[{"constantIn_", "?", "NumericQ"}], ",", 
+      RowBox[{"barB0In_", "?", "NumericQ"}], ",", 
+      RowBox[{"remainderSafetyFactorIn_", ":", 
+       FractionBox["21", "20"]}]}], "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "om", ",", "cc", ",", "ccBar", ",", "barB0", ",", "rawB0", ",", 
+        "remainderSafetyFactor", ",", "remainderPairs", ",", "pairsBelowB0", ",",
+         "maximumBComputed", ",", "maximumAbsR", ",", "delta", ",", "ellStar",
+         ",", "lStar"}], "}"}], ",", 
+      RowBox[{
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"Length", "[", "orbitList", "]"}], "<", "2"}], ",", 
+         RowBox[{"Return", "[", 
+          RowBox[{"Association", "[", 
+           RowBox[{
+            RowBox[{"\"\<status\>\"", "\[Rule]", "\"\<insufficientData\>\""}],
+             ",", 
+            
+            RowBox[{"\"\<message\>\"", 
+             "\[Rule]", "\"\<At least two orbit data points are \
+required.\>\""}]}], "]"}], "]"}]}], "]"}], ";", 
+       RowBox[{"om", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{
+          RowBox[{"state", "[", "\"\<omega\>\"", "]"}], ",", "wp"}], "]"}]}], 
+       ";", 
+       RowBox[{"cc", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"constantIn", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"ccBar", "=", 
+        RowBox[{"cc", "-", 
+         RowBox[{"Log", "[", "om", "]"}]}]}], ";", 
+       RowBox[{"barB0", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"barB0In", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"rawB0", "=", 
+        RowBox[{"om", " ", "barB0"}]}], ";", 
+       RowBox[{"remainderSafetyFactor", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"remainderSafetyFactorIn", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"!", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"barB0", ">", "0"}], "]"}]}], ",", 
+         RowBox[{"Return", "[", 
+          RowBox[{"Association", "[", 
+           RowBox[{
+            RowBox[{"\"\<status\>\"", "\[Rule]", "\"\<invalidB0\>\""}], ",", 
+            
+            RowBox[{"\"\<message\>\"", 
+             "\[Rule]", "\"\<barB0 must be positive.\>\""}]}], "]"}], "]"}]}],
+         "]"}], ";", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"!", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"remainderSafetyFactor", "\[GreaterEqual]", "1"}], "]"}]}],
+          ",", 
+         RowBox[{"Return", "[", 
+          RowBox[{"Association", "[", 
+           RowBox[{
+            
+            RowBox[{"\"\<status\>\"", 
+             "\[Rule]", "\"\<invalidSafetyFactor\>\""}], ",", 
+            
+            RowBox[{"\"\<message\>\"", 
+             "\[Rule]", "\"\<The remainder safety factor must be at least \
+one.\>\""}]}], "]"}], "]"}]}], "]"}], ";", 
+       RowBox[{"remainderPairs", "=", 
+        RowBox[{"SortBy", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"N", "[", 
+                RowBox[{
+                 RowBox[{"#1", "[", "\"\<B\>\"", "]"}], ",", "wp"}], "]"}], ",", 
+               RowBox[{"N", "[", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"#1", "[", "\"\<sqrtOmegaLPlusLogB\>\"", "]"}], "-",
+                   "cc"}], ",", "wp"}], "]"}]}], "}"}], "&"}], ")"}], "/@", 
+           "orbitList"}], ",", "First"}], "]"}]}], ";", 
+       RowBox[{"maximumBComputed", "=", 
+        RowBox[{
+         RowBox[{"Last", "[", "remainderPairs", "]"}], "\[LeftDoubleBracket]",
+          "1", "\[RightDoubleBracket]"}]}], ";", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"!", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"maximumBComputed", "\[GreaterEqual]", 
+            RowBox[{"rawB0", " ", 
+             RowBox[{"(", 
+              RowBox[{"1", "-", 
+               FractionBox["1", 
+                SuperscriptBox["10", "12"]]}], ")"}]}]}], "]"}]}], ",", 
+         RowBox[{"Return", "[", 
+          RowBox[{"Association", "[", 
+           RowBox[{
+            RowBox[{"\"\<status\>\"", "\[Rule]", "\"\<B0NotReached\>\""}], ",", 
+            RowBox[{"\"\<barB0\>\"", "\[Rule]", "barB0"}], ",", 
+            RowBox[{"\"\<rawB0\>\"", "\[Rule]", "rawB0"}], ",", 
+            RowBox[{"\"\<constant\>\"", "\[Rule]", "cc"}], ",", 
+            
+            RowBox[{"\"\<largestBComputed\>\"", "\[Rule]", 
+             "maximumBComputed"}], ",", 
+            
+            RowBox[{"\"\<message\>\"", 
+             "\[Rule]", "\"\<The continuation did not reach B0; increase the \
+upper B value or improve the continuation guesses.\>\""}]}], "]"}], "]"}]}], 
+        "]"}], ";", 
+       RowBox[{"pairsBelowB0", "=", 
+        RowBox[{"Select", "[", 
+         RowBox[{"remainderPairs", ",", 
+          RowBox[{
+           RowBox[{
+            RowBox[{
+            "#1", "\[LeftDoubleBracket]", "1", "\[RightDoubleBracket]"}], "\[LessEqual]", 
+            RowBox[{"rawB0", " ", 
+             RowBox[{"(", 
+              RowBox[{"1", "+", 
+               FractionBox["1", 
+                SuperscriptBox["10", "12"]]}], ")"}]}]}], "&"}]}], "]"}]}], ";", 
+       RowBox[{"maximumAbsR", "=", 
+        RowBox[{"Max", "[", 
+         RowBox[{"Abs", "[", 
+          RowBox[{"pairsBelowB0", "\[LeftDoubleBracket]", 
+           RowBox[{"All", ",", "2"}], "\[RightDoubleBracket]"}], "]"}], 
+         "]"}]}], ";", 
+       RowBox[{"delta", "=", 
+        RowBox[{"remainderSafetyFactor", " ", "maximumAbsR"}]}], ";", 
+       RowBox[{"ellStar", "=", 
+        RowBox[{"ccBar", "+", "delta", "-", 
+         RowBox[{"Log", "[", "barB0", "]"}]}]}], ";", 
+       RowBox[{"lStar", "=", 
+        FractionBox["ellStar", 
+         SqrtBox["om"]]}], ";", 
+       RowBox[{"Association", "[", 
+        RowBox[{
+         RowBox[{"\"\<status\>\"", "\[Rule]", "\"\<success\>\""}], ",", 
+         RowBox[{"\"\<delta\>\"", "\[Rule]", "delta"}], ",", 
+         RowBox[{"\"\<maximumAbsR\>\"", "\[Rule]", "maximumAbsR"}], ",", 
+         RowBox[{"\"\<remainderSafetyFactor\>\"", "\[Rule]", 
+          "remainderSafetyFactor"}], ",", 
+         RowBox[{"\"\<rawConstant\>\"", "\[Rule]", "cc"}], ",", 
+         RowBox[{"\"\<scaledConstant\>\"", "\[Rule]", "ccBar"}], ",", 
+         RowBox[{"\"\<scaledPrefactor\>\"", "\[Rule]", 
+          RowBox[{"Exp", "[", "ccBar", "]"}]}], ",", 
+         RowBox[{"\"\<normalizationScale\>\"", "\[Rule]", "om"}], ",", 
+         RowBox[{"\"\<barB0\>\"", "\[Rule]", "barB0"}], ",", 
+         RowBox[{"\"\<rawB0\>\"", "\[Rule]", "rawB0"}], ",", 
+         RowBox[{"\"\<asymptoticMaximumScaledErrorAtB0\>\"", "\[Rule]", 
+          FractionBox["barB0", "2"]}], ",", 
+         RowBox[{"\"\<asymptoticMaximumRawErrorAtB0\>\"", "\[Rule]", 
+          FractionBox["rawB0", "2"]}], ",", 
+         RowBox[{"\"\<ellStar\>\"", "\[Rule]", "ellStar"}], ",", 
+         RowBox[{"\"\<LStar\>\"", "\[Rule]", "lStar"}], ",", 
+         RowBox[{"\"\<numberOfRemainderSamples\>\"", "\[Rule]", 
+          RowBox[{"Length", "[", "pairsBelowB0", "]"}]}]}], "]"}]}]}], 
+     "]"}]}], ";"}], "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"stateAtPressure", "[", 
+     RowBox[{
+      RowBox[{"pIn_", "?", "NumericQ"}], ",", 
+      RowBox[{"nIn_", "?", "NumericQ"}], ",", 
+      RowBox[{"aGuess_", "?", "NumericQ"}], ",", 
+      RowBox[{"lambdaGuess_", "?", "NumericQ"}]}], "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "pp", ",", "nn", ",", "aa0", ",", "ll0", ",", "aa", ",", "ll", ",", 
+        "rules"}], "}"}], ",", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"pp", ",", "nn", ",", "aa0", ",", "ll0"}], "}"}], "=", 
+        RowBox[{"N", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"pIn", ",", "nIn", ",", "aGuess", ",", "lambdaGuess"}], 
+           "}"}], ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"rules", "=", 
+        RowBox[{"Quiet", "[", 
+         RowBox[{
+          RowBox[{"FindRoot", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"pHom", "[", 
+                RowBox[{"aa", ",", "ll"}], "]"}], "\[Equal]", "pp"}], ",", 
+              RowBox[{
+               RowBox[{"nHom", "[", 
+                RowBox[{"aa", ",", "ll"}], "]"}], "\[Equal]", "nn"}]}], "}"}],
+             ",", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{"aa", ",", "aa0"}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"ll", ",", "ll0"}], "}"}]}], "}"}], ",", 
+            RowBox[{"WorkingPrecision", "\[Rule]", "rootWorkingPrecision"}], ",", 
+            RowBox[{"AccuracyGoal", "\[Rule]", "accuracyGoal"}], ",", 
+            RowBox[{"PrecisionGoal", "\[Rule]", "precisionGoal"}], ",", 
+            RowBox[{"MaxIterations", "\[Rule]", "150"}]}], "]"}], ",", 
+          StyleBox[
+           RowBox[{"FindRoot", "::", "precw"}], "MessageName"]}], "]"}]}], ";", 
+       RowBox[{"makeState", "[", 
+        RowBox[{
+         RowBox[{"aa", "/.", "\[VeryThinSpace]", "rules"}], ",", 
+         RowBox[{"ll", "/.", "\[VeryThinSpace]", "rules"}], ",", "nn"}], 
+        "]"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"thresholdAtState", "[", 
+     RowBox[{"state_Association", ",", 
+      RowBox[{"initialRPeakGuess_", "?", "NumericQ"}], ",", 
+      RowBox[{"initialZPeakGuess_", "?", "NumericQ"}], ",", 
+      RowBox[{"fitBarBValuesIn_", ":", 
+       SuperscriptBox["10", 
+        RowBox[{"Range", "[", 
+         RowBox[{
+          RowBox[{"-", "2"}], ",", 
+          RowBox[{"-", "6"}], ",", 
+          RowBox[{"-", "1"}]}], "]"}]]}], ",", 
+      RowBox[{"barB0In_", ":", 
+       FractionBox["1", "200"]}], ",", 
+      RowBox[{"remainderSafetyFactorIn_", ":", 
+       FractionBox["21", "20"]}], ",", 
+      RowBox[{"thresholdPointCountIn_", ":", "25"}], ",", 
+      RowBox[{"printRows_", ":", "False"}]}], "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "om", ",", "fitBarBValues", ",", "rawFitBValues", ",", "fitData", ",", 
+        "qLocal", ",", "constantFitData", ",", "constantFit", ",", 
+        "constantLimit", ",", "barB0", ",", "rawB0", ",", 
+        "thresholdPointCount", ",", "thresholdBValues", ",", "thresholdData", 
+        ",", "thresholdResult", ",", "lastFitPoint", ",", 
+        "maximumConsistencyError"}], "}"}], ",", 
+      RowBox[{
+       RowBox[{"om", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{
+          RowBox[{"state", "[", "\"\<omega\>\"", "]"}], ",", "wp"}], "]"}]}], 
+       ";", 
+       RowBox[{"fitBarBValues", "=", 
+        RowBox[{"Reverse", "[", 
+         RowBox[{"Sort", "[", 
+          RowBox[{"N", "[", 
+           RowBox[{"fitBarBValuesIn", ",", "wp"}], "]"}], "]"}], "]"}]}], ";", 
+       RowBox[{"rawFitBValues", "=", 
+        RowBox[{"om", " ", "fitBarBValues"}]}], ";", 
+       RowBox[{"fitData", "=", 
+        RowBox[{"traceBRelation", "[", 
+         RowBox[{
+         "state", ",", "rawFitBValues", ",", "initialRPeakGuess", ",", 
+          "initialZPeakGuess", ",", "printRows"}], "]"}]}], ";", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"Length", "[", "fitData", "]"}], "=!=", 
+          RowBox[{"Length", "[", "rawFitBValues", "]"}]}], ",", 
+         RowBox[{"Return", "[", 
+          RowBox[{"Association", "[", 
+           RowBox[{
+            
+            RowBox[{"\"\<status\>\"", 
+             "\[Rule]", "\"\<fitContinuationFailed\>\""}], ",", 
+            RowBox[{"\"\<numberOfCompletedPoints\>\"", "\[Rule]", 
+             RowBox[{"Length", "[", "fitData", "]"}]}]}], "]"}], "]"}]}], 
+        "]"}], ";", 
+       RowBox[{"constantFitData", "=", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             SqrtBox[
+              FractionBox[
+               RowBox[{"#1", "[", "\"\<B\>\"", "]"}], "om"]], ",", 
+             RowBox[{"#1", "[", "\"\<sqrtOmegaLPlusLogB\>\"", "]"}]}], "}"}], 
+           "&"}], ")"}], "/@", "fitData"}]}], ";", 
+       RowBox[{"constantFit", "=", 
+        RowBox[{"LinearModelFit", "[", 
+         RowBox[{"constantFitData", ",", 
+          RowBox[{"{", 
+           RowBox[{"1", ",", "qLocal", ",", 
+            SuperscriptBox["qLocal", "2"]}], "}"}], ",", "qLocal"}], "]"}]}], 
+       ";", 
+       RowBox[{"constantLimit", "=", 
+        RowBox[{"constantFit", "[", "0", "]"}]}], ";", 
+       RowBox[{"barB0", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"barB0In", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"rawB0", "=", 
+        RowBox[{"om", " ", "barB0"}]}], ";", 
+       RowBox[{"thresholdPointCount", "=", 
+        RowBox[{"Max", "[", 
+         RowBox[{"3", ",", 
+          RowBox[{"Round", "[", "thresholdPointCountIn", "]"}]}], "]"}]}], ";", 
+       RowBox[{"thresholdBValues", "=", 
+        RowBox[{"Exp", "[", 
+         RowBox[{"Subdivide", "[", 
+          RowBox[{
+           RowBox[{"Log", "[", 
+            RowBox[{"Min", "[", "rawFitBValues", "]"}], "]"}], ",", 
+           RowBox[{"Log", "[", "rawB0", "]"}], ",", 
+           RowBox[{"thresholdPointCount", "-", "1"}]}], "]"}], "]"}]}], ";", 
+       RowBox[{"lastFitPoint", "=", 
+        RowBox[{"Last", "[", "fitData", "]"}]}], ";", 
+       RowBox[{"thresholdData", "=", 
+        RowBox[{"traceBRelation", "[", 
+         RowBox[{"state", ",", "thresholdBValues", ",", 
+          RowBox[{"lastFitPoint", "[", "\"\<rPeak\>\"", "]"}], ",", 
+          RowBox[{"lastFitPoint", "[", "\"\<zPeak\>\"", "]"}], ",", "False"}],
+          "]"}]}], ";", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"Length", "[", "thresholdData", "]"}], "=!=", 
+          RowBox[{"Length", "[", "thresholdBValues", "]"}]}], ",", 
+         RowBox[{"Return", "[", 
+          RowBox[{"Association", "[", 
+           RowBox[{
+            
+            RowBox[{"\"\<status\>\"", 
+             "\[Rule]", "\"\<remainderContinuationFailed\>\""}], ",", 
+            RowBox[{"\"\<numberOfCompletedPoints\>\"", "\[Rule]", 
+             RowBox[{"Length", "[", "thresholdData", "]"}]}], ",", 
+            RowBox[{"\"\<constant\>\"", "\[Rule]", "constantLimit"}]}], "]"}],
+           "]"}]}], "]"}], ";", 
+       RowBox[{"thresholdResult", "=", 
+        RowBox[{"lengthThresholdFromData", "[", 
+         RowBox[{
+         "state", ",", "thresholdData", ",", "constantLimit", ",", "barB0", ",",
+           "remainderSafetyFactorIn"}], "]"}]}], ";", 
+       RowBox[{"maximumConsistencyError", "=", 
+        RowBox[{"Max", "[", 
+         RowBox[{"Abs", "[", 
+          RowBox[{"Join", "[", 
+           RowBox[{
+            RowBox[{"Lookup", "[", 
+             RowBox[{"fitData", ",", "\"\<consistencyError\>\""}], "]"}], ",", 
+            RowBox[{"Lookup", "[", 
+             RowBox[{"thresholdData", ",", "\"\<consistencyError\>\""}], 
+             "]"}]}], "]"}], "]"}], "]"}]}], ";", 
+       RowBox[{"Join", "[", 
+        RowBox[{"thresholdResult", ",", 
+         RowBox[{"Association", "[", 
+          RowBox[{
+           RowBox[{"\"\<P\>\"", "\[Rule]", 
+            RowBox[{"state", "[", "\"\<P\>\"", "]"}]}], ",", 
+           RowBox[{"\"\<a\>\"", "\[Rule]", 
+            RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", 
+           RowBox[{"\"\<lambda\>\"", "\[Rule]", 
+            RowBox[{"state", "[", "\"\<lambda\>\"", "]"}]}], ",", 
+           RowBox[{"\"\<omega\>\"", "\[Rule]", "om"}], ",", 
+           
+           RowBox[{"\"\<maximumConsistencyError\>\"", "\[Rule]", 
+            "maximumConsistencyError"}], ",", 
+           RowBox[{"\"\<constantFitData\>\"", "\[Rule]", "constantFitData"}], 
+           ",", 
+           RowBox[{"\"\<continuationRPeak\>\"", "\[Rule]", 
+            RowBox[{"lastFitPoint", "[", "\"\<rPeak\>\"", "]"}]}], ",", 
+           RowBox[{"\"\<continuationZPeak\>\"", "\[Rule]", 
+            RowBox[{"lastFitPoint", "[", "\"\<zPeak\>\"", "]"}]}]}], "]"}]}], 
+        "]"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"finiteDomainBifurcationData", "[", 
+     RowBox[{
+      RowBox[{"halfLengthIn_", "?", "NumericQ"}], ",", 
+      RowBox[{"nIn_", ":", "0"}], ",", 
+      RowBox[{"centreGuessIn_", ":", 
+       RowBox[{"{", 
+        RowBox[{"1.62`", ",", "1.2`"}], "}"}]}], ",", 
+      RowBox[{"saddleGuessIn_", ":", 
+       RowBox[{"{", 
+        RowBox[{"1.575`", ",", "1.177`"}], "}"}]}]}], "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "halfLength", ",", "nn", ",", "centreGuess", ",", "saddleGuess", ",", 
+        "ac", ",", "lc", ",", "as", ",", "ls", ",", "centreRules", ",", 
+        "saddleRules", ",", "pCritical"}], "}"}], ",", 
+      RowBox[{
+       RowBox[{"halfLength", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"halfLengthIn", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"nn", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"nIn", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"centreGuess", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"centreGuessIn", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"saddleGuess", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"saddleGuessIn", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"centreRules", "=", 
+        RowBox[{"Quiet", "[", 
+         RowBox[{
+          RowBox[{"FindRoot", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"nHom", "[", 
+                RowBox[{"ac", ",", "lc"}], "]"}], "\[Equal]", "nn"}], ",", 
+              RowBox[{
+               RowBox[{"omegaFun", "[", 
+                RowBox[{"ac", ",", "lc"}], "]"}], "\[Equal]", 
+               RowBox[{"-", 
+                FractionBox[
+                 SuperscriptBox["\[Pi]", "2"], 
+                 SuperscriptBox["halfLength", "2"]]}]}]}], "}"}], ",", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{"ac", ",", 
+                RowBox[{
+                "centreGuess", "\[LeftDoubleBracket]", "1", 
+                 "\[RightDoubleBracket]"}]}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"lc", ",", 
+                RowBox[{
+                "centreGuess", "\[LeftDoubleBracket]", "2", 
+                 "\[RightDoubleBracket]"}]}], "}"}]}], "}"}], ",", 
+            RowBox[{"WorkingPrecision", "\[Rule]", "rootWorkingPrecision"}], ",", 
+            RowBox[{"AccuracyGoal", "\[Rule]", "accuracyGoal"}], ",", 
+            RowBox[{"PrecisionGoal", "\[Rule]", "precisionGoal"}], ",", 
+            RowBox[{"MaxIterations", "\[Rule]", "150"}]}], "]"}], ",", 
+          StyleBox[
+           RowBox[{"FindRoot", "::", "precw"}], "MessageName"]}], "]"}]}], ";", 
+       RowBox[{"pCritical", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"pHom", "[", 
+            RowBox[{"ac", ",", "lc"}], "]"}], "/.", "\[VeryThinSpace]", 
+           "centreRules"}], ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"saddleRules", "=", 
+        RowBox[{"Quiet", "[", 
+         RowBox[{
+          RowBox[{"FindRoot", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"nHom", "[", 
+                RowBox[{"as", ",", "ls"}], "]"}], "\[Equal]", "nn"}], ",", 
+              RowBox[{
+               RowBox[{"pHom", "[", 
+                RowBox[{"as", ",", "ls"}], "]"}], "\[Equal]", "pCritical"}]}],
+              "}"}], ",", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{"as", ",", 
+                RowBox[{
+                "saddleGuess", "\[LeftDoubleBracket]", "1", 
+                 "\[RightDoubleBracket]"}]}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"ls", ",", 
+                RowBox[{
+                "saddleGuess", "\[LeftDoubleBracket]", "2", 
+                 "\[RightDoubleBracket]"}]}], "}"}]}], "}"}], ",", 
+            RowBox[{"WorkingPrecision", "\[Rule]", "rootWorkingPrecision"}], ",", 
+            RowBox[{"AccuracyGoal", "\[Rule]", "accuracyGoal"}], ",", 
+            RowBox[{"PrecisionGoal", "\[Rule]", "precisionGoal"}], ",", 
+            RowBox[{"MaxIterations", "\[Rule]", "150"}]}], "]"}], ",", 
+          StyleBox[
+           RowBox[{"FindRoot", "::", "precw"}], "MessageName"]}], "]"}]}], ";", 
+       RowBox[{"Association", "[", 
+        RowBox[{
+         RowBox[{"\"\<halfLength\>\"", "\[Rule]", "halfLength"}], ",", 
+         RowBox[{"\"\<Pcritical\>\"", "\[Rule]", "pCritical"}], ",", 
+         RowBox[{"\"\<centreState\>\"", "\[Rule]", 
+          RowBox[{"makeState", "[", 
+           RowBox[{
+            RowBox[{"ac", "/.", "\[VeryThinSpace]", "centreRules"}], ",", 
+            RowBox[{"lc", "/.", "\[VeryThinSpace]", "centreRules"}], ",", 
+            "nn", ",", "False"}], "]"}]}], ",", 
+         RowBox[{"\"\<saddleState\>\"", "\[Rule]", 
+          RowBox[{"makeState", "[", 
+           RowBox[{
+            RowBox[{"as", "/.", "\[VeryThinSpace]", "saddleRules"}], ",", 
+            RowBox[{"ls", "/.", "\[VeryThinSpace]", "saddleRules"}], ",", 
+            "nn"}], "]"}]}]}], "]"}]}]}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"maxwellData", "[", 
+     RowBox[{
+      RowBox[{"nIn_", ":", "0"}], ",", 
+      RowBox[{"lowGuessIn_", ":", 
+       RowBox[{"{", 
+        RowBox[{"1.17`", ",", "1.04`"}], "}"}]}], ",", 
+      RowBox[{"highGuessIn_", ":", 
+       RowBox[{"{", 
+        RowBox[{"5.79`", ",", "4.17`"}], "}"}]}], ",", 
+      RowBox[{"pressureGuessIn_", ":", "0.476`"}]}], "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "nn", ",", "lowGuess", ",", "highGuess", ",", "pressureGuess", ",", 
+        "al", ",", "ll", ",", "ah", ",", "lh", ",", "pm", ",", "rules"}], 
+       "}"}], ",", 
+      RowBox[{
+       RowBox[{"nn", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"nIn", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"lowGuess", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"lowGuessIn", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"highGuess", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"highGuessIn", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"pressureGuess", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"pressureGuessIn", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"rules", "=", 
+        RowBox[{"Quiet", "[", 
+         RowBox[{
+          RowBox[{"FindRoot", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"nHom", "[", 
+                RowBox[{"al", ",", "ll"}], "]"}], "\[Equal]", "nn"}], ",", 
+              RowBox[{
+               RowBox[{"nHom", "[", 
+                RowBox[{"ah", ",", "lh"}], "]"}], "\[Equal]", "nn"}], ",", 
+              RowBox[{
+               RowBox[{"pHom", "[", 
+                RowBox[{"al", ",", "ll"}], "]"}], "\[Equal]", "pm"}], ",", 
+              RowBox[{
+               RowBox[{"pHom", "[", 
+                RowBox[{"ah", ",", "lh"}], "]"}], "\[Equal]", "pm"}], ",", 
+              RowBox[{
+               RowBox[{"firstIntegralValue", "[", 
+                RowBox[{"al", ",", "ll"}], "]"}], "\[Equal]", 
+               RowBox[{"firstIntegralValue", "[", 
+                RowBox[{"ah", ",", "lh"}], "]"}]}]}], "}"}], ",", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{"al", ",", 
+                RowBox[{
+                "lowGuess", "\[LeftDoubleBracket]", "1", 
+                 "\[RightDoubleBracket]"}]}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"ll", ",", 
+                RowBox[{
+                "lowGuess", "\[LeftDoubleBracket]", "2", 
+                 "\[RightDoubleBracket]"}]}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"ah", ",", 
+                RowBox[{
+                "highGuess", "\[LeftDoubleBracket]", "1", 
+                 "\[RightDoubleBracket]"}]}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"lh", ",", 
+                RowBox[{
+                "highGuess", "\[LeftDoubleBracket]", "2", 
+                 "\[RightDoubleBracket]"}]}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"pm", ",", "pressureGuess"}], "}"}]}], "}"}], ",", 
+            RowBox[{"WorkingPrecision", "\[Rule]", "rootWorkingPrecision"}], ",", 
+            RowBox[{"AccuracyGoal", "\[Rule]", "accuracyGoal"}], ",", 
+            RowBox[{"PrecisionGoal", "\[Rule]", "precisionGoal"}], ",", 
+            RowBox[{"MaxIterations", "\[Rule]", "200"}]}], "]"}], ",", 
+          StyleBox[
+           RowBox[{"FindRoot", "::", "precw"}], "MessageName"]}], "]"}]}], ";", 
+       RowBox[{"Association", "[", 
+        RowBox[{
+         RowBox[{"\"\<PMaxwell\>\"", "\[Rule]", 
+          RowBox[{"(", 
+           RowBox[{"pm", "/.", "\[VeryThinSpace]", "rules"}], ")"}]}], ",", 
+         RowBox[{"\"\<lowState\>\"", "\[Rule]", 
+          RowBox[{"makeState", "[", 
+           RowBox[{
+            RowBox[{"al", "/.", "\[VeryThinSpace]", "rules"}], ",", 
+            RowBox[{"ll", "/.", "\[VeryThinSpace]", "rules"}], ",", "nn"}], 
+           "]"}]}], ",", 
+         RowBox[{"\"\<highState\>\"", "\[Rule]", 
+          RowBox[{"makeState", "[", 
+           RowBox[{
+            RowBox[{"ah", "/.", "\[VeryThinSpace]", "rules"}], ",", 
+            RowBox[{"lh", "/.", "\[VeryThinSpace]", "rules"}], ",", "nn"}], 
+           "]"}]}]}], "]"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"loadThresholdSweep", "[", 
+     RowBox[{
+      RowBox[{"pCriticalIn_", "?", "NumericQ"}], ",", "deltaPValuesIn_List", ",",
+       "initialState_Association", ",", 
+      RowBox[{"initialRPeakGuess_", "?", "NumericQ"}], ",", 
+      RowBox[{"initialZPeakGuess_", "?", "NumericQ"}], ",", 
+      RowBox[{"fitBarBValuesIn_", ":", 
+       SuperscriptBox["10", 
+        RowBox[{"Range", "[", 
+         RowBox[{
+          RowBox[{"-", "2"}], ",", 
+          RowBox[{"-", "6"}], ",", 
+          RowBox[{"-", "1"}]}], "]"}]]}], ",", 
+      RowBox[{"barB0In_", ":", 
+       FractionBox["1", "200"]}], ",", 
+      RowBox[{"remainderSafetyFactorIn_", ":", 
+       FractionBox["21", "20"]}], ",", 
+      RowBox[{"thresholdPointCountIn_", ":", "21"}]}], "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "pCritical", ",", "deltaPValues", ",", "aGuess", ",", "lambdaGuess", ",",
+         "rGuess", ",", "zGuess", ",", "targetP", ",", "stateNow", ",", 
+        "thresholdNow", ",", "collected"}], "}"}], ",", 
+      RowBox[{
+       RowBox[{"pCritical", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"pCriticalIn", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"deltaPValues", "=", 
+        RowBox[{"Sort", "[", 
+         RowBox[{"N", "[", 
+          RowBox[{"deltaPValuesIn", ",", "wp"}], "]"}], "]"}]}], ";", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"aGuess", ",", "lambdaGuess"}], "}"}], "=", 
+        RowBox[{"Lookup", "[", 
+         RowBox[{"initialState", ",", 
+          RowBox[{"{", 
+           RowBox[{"\"\<a\>\"", ",", "\"\<lambda\>\""}], "}"}]}], "]"}]}], ";", 
+       RowBox[{"rGuess", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"initialRPeakGuess", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"zGuess", "=", 
+        RowBox[{"N", "[", 
+         RowBox[{"initialZPeakGuess", ",", "wp"}], "]"}]}], ";", 
+       RowBox[{"collected", "=", 
+        RowBox[{
+         RowBox[{"Reap", "[", 
+          RowBox[{"Do", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"targetP", "=", 
+              RowBox[{"pCritical", "-", "deltaP"}]}], ";", 
+             RowBox[{"stateNow", "=", 
+              RowBox[{"stateAtPressure", "[", 
+               RowBox[{"targetP", ",", 
+                RowBox[{"initialState", "[", "\"\<N\>\"", "]"}], ",", 
+                "aGuess", ",", "lambdaGuess"}], "]"}]}], ";", 
+             RowBox[{"thresholdNow", "=", 
+              RowBox[{"thresholdAtState", "[", 
+               RowBox[{
+               "stateNow", ",", "rGuess", ",", "zGuess", ",", 
+                "fitBarBValuesIn", ",", "barB0In", ",", 
+                "remainderSafetyFactorIn", ",", "thresholdPointCountIn", ",", 
+                "False"}], "]"}]}], ";", 
+             RowBox[{"If", "[", 
+              RowBox[{
+               RowBox[{
+                RowBox[{"thresholdNow", "[", "\"\<status\>\"", "]"}], 
+                "=!=", "\"\<success\>\""}], ",", 
+               RowBox[{
+                RowBox[{"Print", "[", 
+                 
+                 RowBox[{"\"\<Threshold continuation stopped at DeltaP = \>\"",
+                   ",", 
+                  RowBox[{"N", "[", 
+                   RowBox[{"deltaP", ",", "12"}], "]"}], 
+                  ",", "\"\<. Result = \>\"", ",", "thresholdNow"}], "]"}], ";", 
+                RowBox[{"Break", "[", "]"}]}]}], "]"}], ";", 
+             RowBox[{"Sow", "[", 
+              RowBox[{"Join", "[", 
+               RowBox[{
+                RowBox[{"Association", "[", 
+                 RowBox[{"\"\<DeltaP\>\"", "\[Rule]", "deltaP"}], "]"}], ",", 
+                "thresholdNow"}], "]"}], "]"}], ";", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{"aGuess", ",", "lambdaGuess"}], "}"}], "=", 
+              RowBox[{"Lookup", "[", 
+               RowBox[{"stateNow", ",", 
+                RowBox[{"{", 
+                 RowBox[{"\"\<a\>\"", ",", "\"\<lambda\>\""}], "}"}]}], 
+               "]"}]}], ";", 
+             RowBox[{"rGuess", "=", 
+              RowBox[{
+              "thresholdNow", "[", "\"\<continuationRPeak\>\"", "]"}]}], ";", 
+             
+             RowBox[{"zGuess", "=", 
+              RowBox[{
+              "thresholdNow", "[", "\"\<continuationZPeak\>\"", "]"}]}], ";", 
+             
+             RowBox[{"Print", "[", 
+              RowBox[{"\"\<DeltaP = \>\"", ",", 
+               RowBox[{"N", "[", 
+                RowBox[{"deltaP", ",", "10"}], "]"}], 
+               ",", "\"\<,  LStar = \>\"", ",", 
+               RowBox[{"N", "[", 
+                RowBox[{
+                 RowBox[{"thresholdNow", "[", "\"\<LStar\>\"", "]"}], ",", 
+                 "10"}], "]"}]}], "]"}]}], ",", 
+            RowBox[{"{", 
+             RowBox[{"deltaP", ",", "deltaPValues"}], "}"}]}], "]"}], "]"}], "\[LeftDoubleBracket]",
+          "2", "\[RightDoubleBracket]"}]}], ";", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"collected", "===", 
+          RowBox[{"{", "}"}]}], ",", 
+         RowBox[{"{", "}"}], ",", 
+         RowBox[{"First", "[", "collected", "]"}]}], "]"}]}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"radiusThresholdSweep", "[", 
+    RowBox[{
+     RowBox[{"pCriticalIn_", "?", "NumericQ"}], ",", "aValuesIn_List", ",", 
+     RowBox[{"nIn_", "?", "NumericQ"}], ",", 
+     RowBox[{"initialLambdaGuess_", "?", "NumericQ"}], ",", 
+     RowBox[{"initialRPeakGuess_", "?", "NumericQ"}], ",", 
+     RowBox[{"initialZPeakGuess_", "?", "NumericQ"}], ",", 
+     RowBox[{"fitBarBValuesIn_", ":", 
+      SuperscriptBox["10", 
+       RowBox[{"Range", "[", 
+        RowBox[{
+         RowBox[{"-", "2"}], ",", 
+         RowBox[{"-", "6"}], ",", 
+         RowBox[{"-", "1"}]}], "]"}]]}], ",", 
+     RowBox[{"barB0In_", ":", 
+      FractionBox["1", "200"]}], ",", 
+     RowBox[{"remainderSafetyFactorIn_", ":", 
+      FractionBox["21", "20"]}], ",", 
+     RowBox[{"thresholdPointCountIn_", ":", "21"}]}], "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "pCritical", ",", "aValues", ",", "nn", ",", "lambdaGuess", ",", 
+       "rGuess", ",", "zGuess", ",", "lambdaNow", ",", "stateNow", ",", 
+       "thresholdNow", ",", "deltaP", ",", "collected"}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"pCritical", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{"pCriticalIn", ",", "wp"}], "]"}]}], ";", 
+      RowBox[{"aValues", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{"aValuesIn", ",", "wp"}], "]"}]}], ";", 
+      RowBox[{"nn", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{"nIn", ",", "wp"}], "]"}]}], ";", 
+      RowBox[{"lambdaGuess", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{"initialLambdaGuess", ",", "wp"}], "]"}]}], ";", 
+      RowBox[{"rGuess", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{"initialRPeakGuess", ",", "wp"}], "]"}]}], ";", 
+      RowBox[{"zGuess", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{"initialZPeakGuess", ",", "wp"}], "]"}]}], ";", 
+      RowBox[{"collected", "=", 
+       RowBox[{
+        RowBox[{"Reap", "[", 
+         RowBox[{"Do", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"lambdaNow", "=", 
+             RowBox[{"lambdaFromAxialForce", "[", 
+              RowBox[{"aValue", ",", "nn", ",", "lambdaGuess"}], "]"}]}], ";", 
+            RowBox[{"stateNow", "=", 
+             RowBox[{"makeState", "[", 
+              RowBox[{"aValue", ",", "lambdaNow", ",", "nn"}], "]"}]}], ";", 
+            RowBox[{"deltaP", "=", 
+             RowBox[{"pCritical", "-", 
+              RowBox[{"stateNow", "[", "\"\<P\>\"", "]"}]}]}], ";", 
+            RowBox[{"thresholdNow", "=", 
+             RowBox[{"thresholdAtState", "[", 
+              RowBox[{
+              "stateNow", ",", "rGuess", ",", "zGuess", ",", 
+               "fitBarBValuesIn", ",", "barB0In", ",", 
+               "remainderSafetyFactorIn", ",", "thresholdPointCountIn", ",", 
+               "False"}], "]"}]}], ";", 
+            RowBox[{"If", "[", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"thresholdNow", "[", "\"\<status\>\"", "]"}], 
+               "=!=", "\"\<success\>\""}], ",", 
+              RowBox[{
+               RowBox[{"Print", "[", 
+                RowBox[{"\"\<Threshold continuation stopped at a = \>\"", ",", 
+                 RowBox[{"N", "[", 
+                  RowBox[{"aValue", ",", "12"}], "]"}], 
+                 ",", "\"\<, DeltaP = \>\"", ",", 
+                 RowBox[{"N", "[", 
+                  RowBox[{"deltaP", ",", "12"}], "]"}], 
+                 ",", "\"\<. Result = \>\"", ",", "thresholdNow"}], "]"}], ";", 
+               RowBox[{"Break", "[", "]"}]}]}], "]"}], ";", 
+            RowBox[{"Sow", "[", 
+             RowBox[{"Join", "[", 
+              RowBox[{
+               RowBox[{"Association", "[", 
+                RowBox[{"\"\<DeltaP\>\"", "\[Rule]", "deltaP"}], "]"}], ",", 
+               "thresholdNow"}], "]"}], "]"}], ";", 
+            RowBox[{"lambdaGuess", "=", "lambdaNow"}], ";", 
+            RowBox[{"rGuess", "=", 
+             RowBox[{
+             "thresholdNow", "[", "\"\<continuationRPeak\>\"", "]"}]}], ";", 
+            RowBox[{"zGuess", "=", 
+             RowBox[{
+             "thresholdNow", "[", "\"\<continuationZPeak\>\"", "]"}]}], ";", 
+            RowBox[{"Print", "[", 
+             RowBox[{"\"\<a = \>\"", ",", 
+              RowBox[{"N", "[", 
+               RowBox[{"aValue", ",", "10"}], "]"}], 
+              ",", "\"\<,  DeltaP = \>\"", ",", 
+              RowBox[{"N", "[", 
+               RowBox[{"deltaP", ",", "10"}], "]"}], 
+              ",", "\"\<,  LStar = \>\"", ",", 
+              RowBox[{"N", "[", 
+               RowBox[{
+                RowBox[{"thresholdNow", "[", "\"\<LStar\>\"", "]"}], ",", 
+                "10"}], "]"}]}], "]"}]}], ",", 
+           RowBox[{"{", 
+            RowBox[{"aValue", ",", "aValues"}], "}"}]}], "]"}], "]"}], "\[LeftDoubleBracket]",
+         "2", "\[RightDoubleBracket]"}]}], ";", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"collected", "===", 
+         RowBox[{"{", "}"}]}], ",", 
+        RowBox[{"{", "}"}], ",", 
+        RowBox[{"First", "[", "collected", "]"}]}], "]"}]}]}], "]"}]}], 
+  ";"}]}], "Input"],
+
+Cell["4. Numerical extraction of the exponential error prefactor", "Section"],
+
+Cell["This section assembles the exponential prefactor from the length relation, the centre-error estimate, and bootstrap propagation. The fixed-state check and the parameter sweep are separate, manually evaluated steps.", "Text"],
+
+Cell["Bootstrap core definitions", "Subsection"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"ClearAll", "[", 
+   RowBox[{
+   "bsR", ",", "bsP", ",", "bsZ", ",", "bsLoad", ",", "bsAxial", ",", "bsQ", ",",
+     "bsFlux", ",", "bsConstraint", ",", "bsBalance", ",", "bsDet", ",", 
+    "bsF", ",", "bsG", ",", "bsFr", ",", "bsFp", ",", "bsFrr", ",", "bsFrp", ",",
+     "bsFpp", ",", "bsFNum", ",", "bsGNum", ",", "bsFrNum", ",", "bsFpNum", ",",
+     "bsFrrNum", ",", "bsFrpNum", ",", "bsFppNum", ",", "bsHomoclinicPeak", ",",
+     "bsFiniteOrbitAtLength", ",", "bsBootstrapAtState", ",", 
+    "bsSourceStates"}], "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"bsQ", " ", "=", " ", 
+   RowBox[{"Sqrt", "[", 
+    RowBox[{
+     RowBox[{"bsP", "^", "2"}], " ", "+", " ", 
+     RowBox[{"bsZ", "^", "2"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"bsFlux", " ", "=", " ", 
+   RowBox[{
+    RowBox[{"w2", "[", 
+     RowBox[{"bsR", ",", " ", "bsQ"}], "]"}], " ", 
+    RowBox[{"bsP", "/", "bsQ"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"bsConstraint", " ", "=", " ", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"w2", "[", 
+      RowBox[{"bsR", ",", " ", "bsQ"}], "]"}], " ", 
+     RowBox[{"bsZ", "/", "bsQ"}]}], " ", "-", " ", 
+    RowBox[{"bsLoad", " ", 
+     RowBox[{
+      RowBox[{"bsR", "^", "2"}], "/", "2"}]}], " ", "-", " ", "bsAxial"}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"bsBalance", " ", "=", " ", 
+   RowBox[{
+    RowBox[{"w1", "[", 
+     RowBox[{"bsR", ",", " ", "bsQ"}], "]"}], " ", "-", " ", 
+    RowBox[{"bsLoad", " ", "bsR", " ", "bsZ"}], " ", "-", " ", 
+    RowBox[{
+     RowBox[{"D", "[", 
+      RowBox[{"bsFlux", ",", " ", "bsR"}], "]"}], " ", "bsP"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"bsDet", " ", "=", " ", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"D", "[", 
+      RowBox[{"bsFlux", ",", " ", "bsP"}], "]"}], " ", 
+     RowBox[{"D", "[", 
+      RowBox[{"bsConstraint", ",", " ", "bsZ"}], "]"}]}], " ", "-", "\n", 
+    "  ", 
+    RowBox[{
+     RowBox[{"D", "[", 
+      RowBox[{"bsFlux", ",", " ", "bsZ"}], "]"}], " ", 
+     RowBox[{"D", "[", 
+      RowBox[{"bsConstraint", ",", " ", "bsP"}], "]"}]}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"bsF", " ", "=", " ", 
+   RowBox[{
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{"bsBalance", " ", 
+       RowBox[{"D", "[", 
+        RowBox[{"bsConstraint", ",", " ", "bsZ"}], "]"}]}], " ", "+", "\n", 
+      "    ", 
+      RowBox[{
+       RowBox[{"D", "[", 
+        RowBox[{"bsFlux", ",", " ", "bsZ"}], "]"}], " ", 
+       RowBox[{"D", "[", 
+        RowBox[{"bsConstraint", ",", " ", "bsR"}], "]"}], " ", "bsP"}]}], 
+     ")"}], "/", "bsDet"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"bsG", " ", "=", " ", 
+   RowBox[{
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"-", 
+        RowBox[{"D", "[", 
+         RowBox[{"bsFlux", ",", " ", "bsP"}], "]"}]}], " ", 
+       RowBox[{"D", "[", 
+        RowBox[{"bsConstraint", ",", " ", "bsR"}], "]"}], " ", "bsP"}], " ", "-",
+       "\n", "    ", 
+      RowBox[{
+       RowBox[{"D", "[", 
+        RowBox[{"bsConstraint", ",", " ", "bsP"}], "]"}], " ", 
+       "bsBalance"}]}], ")"}], "/", "bsDet"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"bsFr", " ", "=", " ", 
+   RowBox[{
+    RowBox[{"D", "[", 
+     RowBox[{"bsF", ",", " ", "bsR"}], "]"}], " ", "-", " ", 
+    RowBox[{
+     RowBox[{"D", "[", 
+      RowBox[{"bsF", ",", " ", "bsZ"}], "]"}], " ", 
+     RowBox[{
+      RowBox[{"D", "[", 
+       RowBox[{"bsConstraint", ",", " ", "bsR"}], "]"}], "/", 
+      RowBox[{"D", "[", 
+       RowBox[{"bsConstraint", ",", " ", "bsZ"}], "]"}]}]}]}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"bsFp", " ", "=", " ", 
+   RowBox[{
+    RowBox[{"D", "[", 
+     RowBox[{"bsF", ",", " ", "bsP"}], "]"}], " ", "-", " ", 
+    RowBox[{
+     RowBox[{"D", "[", 
+      RowBox[{"bsF", ",", " ", "bsZ"}], "]"}], " ", 
+     RowBox[{
+      RowBox[{"D", "[", 
+       RowBox[{"bsConstraint", ",", " ", "bsP"}], "]"}], "/", 
+      RowBox[{"D", "[", 
+       RowBox[{"bsConstraint", ",", " ", "bsZ"}], "]"}]}]}]}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"bsFrr", " ", "=", " ", 
+   RowBox[{
+    RowBox[{"D", "[", 
+     RowBox[{"bsFr", ",", " ", "bsR"}], "]"}], " ", "-", " ", 
+    RowBox[{
+     RowBox[{"D", "[", 
+      RowBox[{"bsFr", ",", " ", "bsZ"}], "]"}], " ", 
+     RowBox[{
+      RowBox[{"D", "[", 
+       RowBox[{"bsConstraint", ",", " ", "bsR"}], "]"}], "/", 
+      RowBox[{"D", "[", 
+       RowBox[{"bsConstraint", ",", " ", "bsZ"}], "]"}]}]}]}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"bsFrp", " ", "=", " ", 
+   RowBox[{
+    RowBox[{"D", "[", 
+     RowBox[{"bsFr", ",", " ", "bsP"}], "]"}], " ", "-", " ", 
+    RowBox[{
+     RowBox[{"D", "[", 
+      RowBox[{"bsFr", ",", " ", "bsZ"}], "]"}], " ", 
+     RowBox[{
+      RowBox[{"D", "[", 
+       RowBox[{"bsConstraint", ",", " ", "bsP"}], "]"}], "/", 
+      RowBox[{"D", "[", 
+       RowBox[{"bsConstraint", ",", " ", "bsZ"}], "]"}]}]}]}]}], ";"}], "\n", 
+
+ RowBox[{
+  RowBox[{
+   RowBox[{"bsFpp", " ", "=", " ", 
+    RowBox[{
+     RowBox[{"D", "[", 
+      RowBox[{"bsFp", ",", " ", "bsP"}], "]"}], " ", "-", " ", 
+     RowBox[{
+      RowBox[{"D", "[", 
+       RowBox[{"bsFp", ",", " ", "bsZ"}], "]"}], " ", 
+      RowBox[{
+       RowBox[{"D", "[", 
+        RowBox[{"bsConstraint", ",", " ", "bsP"}], "]"}], "/", 
+       RowBox[{"D", "[", 
+        RowBox[{"bsConstraint", ",", " ", "bsZ"}], "]"}]}]}]}]}], ";"}], 
+  "\n"}], "\n", 
+ RowBox[{
+  RowBox[{"bsFNum", " ", "=", " ", 
+   RowBox[{"Function", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "bsR", ",", " ", "bsP", ",", " ", "bsZ", ",", " ", "bsLoad", ",", " ", 
+       "bsAxial"}], "}"}], ",", " ", 
+     RowBox[{"Evaluate", "[", "bsF", "]"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"bsGNum", " ", "=", " ", 
+   RowBox[{"Function", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "bsR", ",", " ", "bsP", ",", " ", "bsZ", ",", " ", "bsLoad", ",", " ", 
+       "bsAxial"}], "}"}], ",", " ", 
+     RowBox[{"Evaluate", "[", "bsG", "]"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"bsFrNum", " ", "=", " ", 
+   RowBox[{"Function", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "bsR", ",", " ", "bsP", ",", " ", "bsZ", ",", " ", "bsLoad", ",", " ", 
+       "bsAxial"}], "}"}], ",", " ", 
+     RowBox[{"Evaluate", "[", "bsFr", "]"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"bsFpNum", " ", "=", " ", 
+   RowBox[{"Function", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "bsR", ",", " ", "bsP", ",", " ", "bsZ", ",", " ", "bsLoad", ",", " ", 
+       "bsAxial"}], "}"}], ",", " ", 
+     RowBox[{"Evaluate", "[", "bsFp", "]"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"bsFrrNum", " ", "=", " ", 
+   RowBox[{"Function", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "bsR", ",", " ", "bsP", ",", " ", "bsZ", ",", " ", "bsLoad", ",", " ", 
+       "bsAxial"}], "}"}], ",", " ", 
+     RowBox[{"Evaluate", "[", "bsFrr", "]"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"bsFrpNum", " ", "=", " ", 
+   RowBox[{"Function", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "bsR", ",", " ", "bsP", ",", " ", "bsZ", ",", " ", "bsLoad", ",", " ", 
+       "bsAxial"}], "}"}], ",", " ", 
+     RowBox[{"Evaluate", "[", "bsFrp", "]"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"bsFppNum", " ", "=", " ", 
+    RowBox[{"Function", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "bsR", ",", " ", "bsP", ",", " ", "bsZ", ",", " ", "bsLoad", ",", " ", 
+        "bsAxial"}], "}"}], ",", " ", 
+      RowBox[{"Evaluate", "[", "bsFpp", "]"}]}], "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"bsHomoclinicPeak", "[", 
+     RowBox[{"state_Association", ",", " ", "guesses_List"}], "]"}], " ", ":=",
+     " ", 
+    RowBox[{"Module", "[", "\n", "  ", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "rr", ",", " ", "zz", ",", " ", "hFar", ",", " ", "rules", ",", " ", 
+        "peak"}], "}"}], ",", "\n", "  ", 
+      RowBox[{
+       RowBox[{"hFar", " ", "=", " ", 
+        RowBox[{"firstIntegralValue", "[", 
+         RowBox[{
+          RowBox[{"state", "[", "\"\<a\>\"", "]"}], ",", " ", 
+          RowBox[{"state", "[", "\"\<lambda\>\"", "]"}]}], "]"}]}], ";", "\n",
+        "  ", 
+       RowBox[{"rules", " ", "=", " ", 
+        RowBox[{"Quiet", "[", "\n", "    ", 
+         RowBox[{
+          RowBox[{"FindRoot", "[", "\n", "      ", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"w2", "[", 
+                RowBox[{"rr", ",", " ", "zz"}], "]"}], " ", "==", " ", 
+               RowBox[{
+                RowBox[{"state", "[", "\"\<N\>\"", "]"}], " ", "+", " ", 
+                RowBox[{
+                 RowBox[{"state", "[", "\"\<P\>\"", "]"}], " ", 
+                 RowBox[{
+                  RowBox[{"rr", "^", "2"}], "/", "2"}]}]}]}], ",", "\n", 
+              "       ", 
+              RowBox[{
+               RowBox[{"firstIntegralValue", "[", 
+                RowBox[{"rr", ",", " ", "zz"}], "]"}], " ", "==", " ", 
+               "hFar"}]}], "}"}], ",", "\n", "      ", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{"rr", ",", " ", 
+                RowBox[{"guesses", "[", 
+                 RowBox[{"[", "1", "]"}], "]"}]}], "}"}], ",", " ", 
+              RowBox[{"{", 
+               RowBox[{"zz", ",", " ", 
+                RowBox[{"guesses", "[", 
+                 RowBox[{"[", "2", "]"}], "]"}]}], "}"}]}], "}"}], ",", "\n", 
+            "      ", 
+            RowBox[{
+            "WorkingPrecision", " ", "->", " ", "rootWorkingPrecision"}], ",",
+             "\n", "      ", 
+            RowBox[{"AccuracyGoal", " ", "->", " ", "accuracyGoal"}], ",", 
+            "\n", "      ", 
+            RowBox[{"PrecisionGoal", " ", "->", " ", "precisionGoal"}], ",", 
+            "\n", "      ", 
+            RowBox[{"MaxIterations", " ", "->", " ", "150"}]}], "]"}], ",", 
+          " ", 
+          RowBox[{"{", 
+           RowBox[{"FindRoot", "::", "precw"}], "}"}]}], "]"}]}], ";", "\n", 
+       "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"!", 
+          RowBox[{"MatchQ", "[", 
+           RowBox[{"rules", ",", " ", 
+            RowBox[{"{", 
+             RowBox[{"_Rule", " ", ".."}], "}"}]}], "]"}]}], ",", " ", 
+         RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", "\n", "  ", 
+       RowBox[{"peak", " ", "=", " ", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"rr", ",", " ", "zz"}], "}"}], " ", "/.", " ", "rules"}]}], 
+       ";", "\n", "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"!", 
+           RowBox[{"VectorQ", "[", 
+            RowBox[{"peak", ",", " ", "NumericQ"}], "]"}]}], " ", "||", " ", 
+          RowBox[{"!", 
+           RowBox[{"TrueQ", "[", 
+            RowBox[{
+             RowBox[{"peak", "[", 
+              RowBox[{"[", "1", "]"}], "]"}], " ", ">", " ", 
+             RowBox[{
+              RowBox[{"state", "[", "\"\<a\>\"", "]"}], " ", "+", " ", 
+              "0.01"}]}], "]"}]}], " ", "||", "\n", "     ", 
+          RowBox[{"!", 
+           RowBox[{"TrueQ", "[", 
+            RowBox[{
+             RowBox[{"Abs", "[", 
+              RowBox[{
+               RowBox[{"w2", "[", 
+                RowBox[{
+                 RowBox[{"peak", "[", 
+                  RowBox[{"[", "1", "]"}], "]"}], ",", " ", 
+                 RowBox[{"peak", "[", 
+                  RowBox[{"[", "2", "]"}], "]"}]}], "]"}], " ", "-", "\n", 
+               "       ", 
+               RowBox[{"state", "[", "\"\<N\>\"", "]"}], " ", "-", " ", 
+               RowBox[{
+                RowBox[{"state", "[", "\"\<P\>\"", "]"}], " ", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"peak", "[", 
+                   RowBox[{"[", "1", "]"}], "]"}], "^", "2"}], "/", "2"}]}]}],
+               "]"}], " ", "<", " ", 
+             RowBox[{"10", "^", 
+              RowBox[{"-", "10"}]}]}], "]"}]}], " ", "||", "\n", "     ", 
+          RowBox[{"!", 
+           RowBox[{"TrueQ", "[", 
+            RowBox[{
+             RowBox[{"Abs", "[", 
+              RowBox[{
+               RowBox[{"firstIntegralValue", " ", "@@", " ", "peak"}], " ", "-",
+                " ", "hFar"}], "]"}], " ", "<", " ", 
+             RowBox[{"10", "^", 
+              RowBox[{"-", "10"}]}]}], "]"}]}]}], ",", "\n", "    ", 
+         "$Failed", ",", " ", "peak"}], "]"}]}]}], "\n", "]"}]}], ";"}], 
+  "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"bsFiniteOrbitAtLength", "[", 
+     RowBox[{"state_Association", ",", " ", 
+      RowBox[{"length_", "?", "NumericQ"}], ",", "\n", "    ", "peak_List"}], 
+     "]"}], " ", ":=", " ", 
+    RowBox[{"Module", "[", "\n", "  ", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "b0", ",", " ", "orb0", ",", " ", "kappa", ",", " ", "tt", ",", " ", 
+        RowBox[{"result", " ", "=", " ", "$Failed"}], ",", " ", "currentL"}], 
+       "}"}], ",", "\n", "  ", 
+      RowBox[{
+       RowBox[{"b0", " ", "=", " ", 
+        RowBox[{
+         RowBox[{"state", "[", "\"\<omega\>\"", "]"}], "/", "200"}]}], ";", 
+       "\n", "  ", 
+       RowBox[{"orb0", " ", "=", " ", 
+        RowBox[{"Quiet", "[", 
+         RowBox[{"orbitData", "[", 
+          RowBox[{"state", ",", " ", "b0", ",", " ", 
+           RowBox[{"peak", "[", 
+            RowBox[{"[", "1", "]"}], "]"}], ",", " ", 
+           RowBox[{"peak", "[", 
+            RowBox[{"[", "2", "]"}], "]"}]}], "]"}], "]"}]}], ";", "\n", "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"!", 
+           RowBox[{"AssociationQ", "[", "orb0", "]"}]}], " ", "||", " ", 
+          RowBox[{"!", 
+           RowBox[{"NumericQ", "[", 
+            RowBox[{"orb0", "[", "\"\<L\>\"", "]"}], "]"}]}]}], ",", " ", 
+         RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", "\n", "  ", 
+       RowBox[{"kappa", " ", "=", " ", 
+        RowBox[{"Sqrt", "[", 
+         RowBox[{"state", "[", "\"\<omega\>\"", "]"}], "]"}]}], ";", "\n", 
+       "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"!", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{
+            RowBox[{"orb0", "[", "\"\<L\>\"", "]"}], " ", "<=", " ", 
+            RowBox[{"length", " ", "+", " ", 
+             RowBox[{"10", "^", 
+              RowBox[{"-", "6"}]}]}]}], "]"}]}], ",", " ", 
+         RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", "\n", "  ", 
+       RowBox[{"tt", " ", "=", " ", 
+        RowBox[{
+         RowBox[{"Log", "[", "b0", "]"}], " ", "-", " ", 
+         RowBox[{"kappa", " ", 
+          RowBox[{"(", 
+           RowBox[{"length", " ", "-", " ", 
+            RowBox[{"orb0", "[", "\"\<L\>\"", "]"}]}], ")"}]}]}]}], ";", "\n",
+        "  ", 
+       RowBox[{"Do", "[", "\n", "    ", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"!", 
+             RowBox[{"TrueQ", "[", 
+              RowBox[{"tt", " ", "<", " ", 
+               RowBox[{"Log", "[", "b0", "]"}]}], "]"}]}], ",", " ", 
+            RowBox[{
+             RowBox[{"result", " ", "=", " ", "$Failed"}], ";", " ", 
+             RowBox[{"Break", "[", "]"}]}]}], "]"}], ";", "\n", "    ", 
+          RowBox[{"result", " ", "=", " ", 
+           RowBox[{"Quiet", "[", 
+            RowBox[{"orbitData", "[", 
+             RowBox[{"state", ",", " ", 
+              RowBox[{"Exp", "[", "tt", "]"}], ",", " ", 
+              RowBox[{"peak", "[", 
+               RowBox[{"[", "1", "]"}], "]"}], ",", " ", 
+              RowBox[{"peak", "[", 
+               RowBox[{"[", "2", "]"}], "]"}]}], "]"}], "]"}]}], ";", "\n", 
+          "    ", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"!", 
+              RowBox[{"AssociationQ", "[", "result", "]"}]}], " ", "||", " ", 
+             
+             RowBox[{"!", 
+              RowBox[{"NumericQ", "[", 
+               RowBox[{"result", "[", "\"\<L\>\"", "]"}], "]"}]}]}], ",", 
+            "\n", "      ", 
+            RowBox[{
+             RowBox[{"result", " ", "=", " ", "$Failed"}], ";", " ", 
+             RowBox[{"Break", "[", "]"}]}]}], "]"}], ";", "\n", "    ", 
+          RowBox[{"currentL", " ", "=", " ", 
+           RowBox[{"result", "[", "\"\<L\>\"", "]"}]}], ";", "\n", "    ", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"TrueQ", "[", 
+             RowBox[{
+              RowBox[{"Abs", "[", 
+               RowBox[{"currentL", " ", "-", " ", "length"}], "]"}], " ", "<",
+               " ", 
+              RowBox[{"10", "^", 
+               RowBox[{"-", "6"}]}]}], "]"}], ",", " ", 
+            RowBox[{"Break", "[", "]"}]}], "]"}], ";", "\n", "    ", 
+          RowBox[{"tt", " ", "=", " ", 
+           RowBox[{"tt", " ", "+", " ", 
+            RowBox[{"kappa", " ", 
+             RowBox[{"(", 
+              RowBox[{"currentL", " ", "-", " ", "length"}], ")"}]}]}]}]}], ",",
+          "\n", "    ", 
+         RowBox[{"{", "8", "}"}]}], "]"}], ";", "\n", "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"AssociationQ", "[", "result", "]"}], " ", "&&", "\n", 
+          "     ", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{
+            RowBox[{"Abs", "[", 
+             RowBox[{
+              RowBox[{"result", "[", "\"\<L\>\"", "]"}], " ", "-", " ", 
+              "length"}], "]"}], " ", "<", " ", 
+            RowBox[{"10", "^", 
+             RowBox[{"-", "6"}]}]}], "]"}]}], ",", " ", "result", ",", " ", 
+         "$Failed"}], "]"}]}]}], "\n", "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"bsBootstrapAtState", "[", 
+     RowBox[{"state_Association", ",", " ", 
+      RowBox[{"deltaP_", "?", "NumericQ"}], ",", "\n", "    ", 
+      "peakGuess_List", ",", " ", 
+      RowBox[{"length_", ":", " ", "10"}], ",", " ", 
+      RowBox[{"gridStep_", ":", " ", 
+       RowBox[{"1", "/", "20"}]}], ",", "\n", "    ", 
+      RowBox[{"hessianSafety_", ":", " ", 
+       RowBox[{"3", "/", "2"}]}]}], "]"}], " ", ":=", " ", 
+    RowBox[{"Module", "[", "\n", "  ", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "peak", ",", " ", "orbit", ",", " ", "deltaA", ",", " ", "kappa", ",", 
+        " ", "pLoad", ",", " ", "nLoad", ",", " ", "odex", ",", " ", "rh", ",",
+         " ", "ph", ",", " ", "zh", ",", "\n", "   ", "vh", ",", " ", "dh", ",",
+         " ", "uh", ",", " ", "eh", ",", " ", "wh", ",", " ", "grid", ",", 
+        " ", "v", ",", " ", "d", ",", " ", "u", ",", " ", "e", ",", " ", "h", 
+        ",", " ", "wrDirect", ",", " ", "wrIntegrated", ",", "\n", "   ", 
+        "wrRelativeDiscrepancy", ",", " ", "hMaxLocation", ",", " ", 
+        "thetaMaxLocation", ",", " ", "hess", ",", " ", "mLocal", ",", "\n", 
+        "   ", "thetaGrid", ",", " ", "theta", ",", " ", "thetaBuffered", ",",
+         " ", "factor", ",", " ", "lin", ",", " ", "estimate", ",", "\n", 
+        "   ", "tail", ",", " ", "stateResidual", ",", " ", "energyResidual", 
+        ",", " ", "farH", ",", " ", "nPrec", ",", "\n", "   ", 
+        RowBox[{"status", " ", "=", " ", "\"\<success\>\""}], ",", " ", 
+        RowBox[{"missing", " ", "=", " ", 
+         RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}]}], "}"}], ",",
+       "\n", "\n", "  ", 
+      RowBox[{
+       RowBox[{"peak", " ", "=", " ", 
+        RowBox[{"bsHomoclinicPeak", "[", 
+         RowBox[{"state", ",", " ", "peakGuess"}], "]"}]}], ";", "\n", "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"peak", " ", "===", " ", "$Failed"}], ",", "\n", "    ", 
+         RowBox[{"Return", "[", 
+          RowBox[{"<|", 
+           RowBox[{
+            RowBox[{"\"\<DeltaP\>\"", " ", "->", " ", "deltaP"}], ",", " ", 
+            RowBox[{"\"\<a\>\"", " ", "->", " ", 
+             RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", "\n", "      ", 
+            
+            
+            RowBox[{"\"\<status\>\"", " ", "->", 
+             " ", "\"\<homoclinicPeakFailed\>\""}], ",", " ", 
+            
+            RowBox[{"\"\<bootstrapEstimate\>\"", " ", "->", " ", 
+             "missing"}]}], "|>"}], "]"}]}], "]"}], ";", "\n", "  ", 
+       RowBox[{"orbit", " ", "=", " ", 
+        RowBox[{"bsFiniteOrbitAtLength", "[", 
+         RowBox[{"state", ",", " ", "length", ",", " ", "peak"}], "]"}]}], ";",
+        "\n", "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"orbit", " ", "===", " ", "$Failed"}], ",", "\n", "    ", 
+         RowBox[{"Return", "[", 
+          RowBox[{"<|", 
+           RowBox[{
+            RowBox[{"\"\<DeltaP\>\"", " ", "->", " ", "deltaP"}], ",", " ", 
+            RowBox[{"\"\<a\>\"", " ", "->", " ", 
+             RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", "\n", "      ", 
+            
+            
+            RowBox[{"\"\<status\>\"", " ", "->", 
+             " ", "\"\<finiteOrbitFailed\>\""}], ",", " ", 
+            
+            RowBox[{"\"\<bootstrapEstimate\>\"", " ", "->", " ", 
+             "missing"}]}], "|>"}], "]"}]}], "]"}], ";", "\n", "\n", "  ", 
+       RowBox[{"deltaA", " ", "=", " ", 
+        RowBox[{
+         RowBox[{"orbit", "[", "\"\<rPeak\>\"", "]"}], " ", "-", " ", 
+         RowBox[{"peak", "[", 
+          RowBox[{"[", "1", "]"}], "]"}]}]}], ";", "\n", "  ", 
+       RowBox[{"kappa", " ", "=", " ", 
+        RowBox[{"Sqrt", "[", 
+         RowBox[{"state", "[", "\"\<omega\>\"", "]"}], "]"}]}], ";", "\n", 
+       "  ", 
+       RowBox[{"pLoad", " ", "=", " ", 
+        RowBox[{"state", "[", "\"\<P\>\"", "]"}]}], ";", " ", 
+       RowBox[{"nLoad", " ", "=", " ", 
+        RowBox[{"state", "[", "\"\<N\>\"", "]"}]}], ";", "\n", "  ", 
+       RowBox[{"nPrec", " ", "=", " ", 
+        RowBox[{"Max", "[", 
+         RowBox[{"60", ",", " ", 
+          RowBox[{
+           RowBox[{"Ceiling", "[", 
+            RowBox[{"2", " ", "kappa", " ", 
+             RowBox[{"length", "/", 
+              RowBox[{"Log", "[", "10", "]"}]}]}], "]"}], " ", "+", " ", 
+           "30"}]}], "]"}]}], ";", "\n", "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"!", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"0", " ", "<", " ", 
+            RowBox[{"orbit", "[", "\"\<B\>\"", "]"}], " ", "<=", " ", 
+            RowBox[{
+             RowBox[{"state", "[", "\"\<omega\>\"", "]"}], "/", "200"}]}], 
+           "]"}]}], ",", "\n", "    ", 
+         RowBox[{"Return", "[", 
+          RowBox[{"<|", 
+           RowBox[{
+            RowBox[{"\"\<DeltaP\>\"", " ", "->", " ", "deltaP"}], ",", " ", 
+            RowBox[{"\"\<a\>\"", " ", "->", " ", 
+             RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", "\n", "      ", 
+            
+            
+            RowBox[{"\"\<status\>\"", " ", "->", 
+             " ", "\"\<endpointOutsideCutoff\>\""}], ",", " ", 
+            RowBox[{"\"\<B\>\"", " ", "->", " ", 
+             RowBox[{"orbit", "[", "\"\<B\>\"", "]"}]}], ",", "\n", "      ", 
+            
+            
+            RowBox[{"\"\<bootstrapEstimate\>\"", " ", "->", " ", 
+             "missing"}]}], "|>"}], "]"}]}], "]"}], ";", "\n", "\n", "  ", 
+       RowBox[{"odex", " ", "=", " ", 
+        RowBox[{"Unique", " ", "/@", " ", 
+         RowBox[{"{", 
+          
+          RowBox[{"\"\<r\>\"", ",", " ", "\"\<p\>\"", ",", " ", "\"\<z\>\"", ",",
+            " ", "\"\<v\>\"", ",", " ", "\"\<d\>\"", ",", " ", "\"\<u\>\"", ",",
+            " ", "\"\<e\>\"", ",", " ", "\"\<wr\>\""}], "}"}]}]}], ";", "\n", 
+       "  ", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+         "rh", ",", " ", "ph", ",", " ", "zh", ",", " ", "vh", ",", " ", "dh",
+           ",", " ", "uh", ",", " ", "eh", ",", " ", "wh"}], "}"}], " ", "=", 
+        " ", 
+        RowBox[{"Quiet", "@", 
+         RowBox[{"Check", "[", "\n", "    ", 
+          RowBox[{
+           RowBox[{"NDSolveValue", "[", "\n", "      ", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"odex", "[", 
+                   RowBox[{"[", "1", "]"}], "]"}], "'"}], "[", "x", "]"}], 
+                " ", "==", " ", 
+                RowBox[{
+                 RowBox[{"odex", "[", 
+                  RowBox[{"[", "2", "]"}], "]"}], "[", "x", "]"}]}], ",", 
+               "\n", "       ", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"odex", "[", 
+                   RowBox[{"[", "2", "]"}], "]"}], "'"}], "[", "x", "]"}], 
+                " ", "==", " ", 
+                RowBox[{"bsFNum", "[", 
+                 RowBox[{
+                  RowBox[{
+                   RowBox[{"odex", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], "[", "x", "]"}], ",", " ", 
+                  RowBox[{
+                   RowBox[{"odex", "[", 
+                    RowBox[{"[", "2", "]"}], "]"}], "[", "x", "]"}], ",", 
+                  "\n", "         ", 
+                  RowBox[{
+                   RowBox[{"odex", "[", 
+                    RowBox[{"[", "3", "]"}], "]"}], "[", "x", "]"}], ",", " ",
+                   "pLoad", ",", " ", "nLoad"}], "]"}]}], ",", "\n", 
+               "       ", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"odex", "[", 
+                   RowBox[{"[", "3", "]"}], "]"}], "'"}], "[", "x", "]"}], 
+                " ", "==", " ", 
+                RowBox[{"bsGNum", "[", 
+                 RowBox[{
+                  RowBox[{
+                   RowBox[{"odex", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], "[", "x", "]"}], ",", " ", 
+                  RowBox[{
+                   RowBox[{"odex", "[", 
+                    RowBox[{"[", "2", "]"}], "]"}], "[", "x", "]"}], ",", 
+                  "\n", "         ", 
+                  RowBox[{
+                   RowBox[{"odex", "[", 
+                    RowBox[{"[", "3", "]"}], "]"}], "[", "x", "]"}], ",", " ",
+                   "pLoad", ",", " ", "nLoad"}], "]"}]}], ",", "\n", 
+               "       ", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"odex", "[", 
+                   RowBox[{"[", "4", "]"}], "]"}], "'"}], "[", "x", "]"}], 
+                " ", "==", " ", 
+                RowBox[{
+                 RowBox[{"odex", "[", 
+                  RowBox[{"[", "5", "]"}], "]"}], "[", "x", "]"}]}], ",", 
+               "\n", "       ", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"odex", "[", 
+                   RowBox[{"[", "5", "]"}], "]"}], "'"}], "[", "x", "]"}], 
+                " ", "==", " ", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"bsFrNum", "[", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"odex", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], "[", "x", "]"}], ",", " ", 
+                    RowBox[{
+                    RowBox[{"odex", "[", 
+                    RowBox[{"[", "2", "]"}], "]"}], "[", "x", "]"}], ",", 
+                    "\n", "          ", 
+                    RowBox[{
+                    RowBox[{"odex", "[", 
+                    RowBox[{"[", "3", "]"}], "]"}], "[", "x", "]"}], ",", " ",
+                     "pLoad", ",", " ", "nLoad"}], "]"}], " ", 
+                  RowBox[{
+                   RowBox[{"odex", "[", 
+                    RowBox[{"[", "4", "]"}], "]"}], "[", "x", "]"}]}], " ", "+",
+                  "\n", "          ", 
+                 RowBox[{
+                  RowBox[{"bsFpNum", "[", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"odex", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], "[", "x", "]"}], ",", " ", 
+                    RowBox[{
+                    RowBox[{"odex", "[", 
+                    RowBox[{"[", "2", "]"}], "]"}], "[", "x", "]"}], ",", 
+                    "\n", "          ", 
+                    RowBox[{
+                    RowBox[{"odex", "[", 
+                    RowBox[{"[", "3", "]"}], "]"}], "[", "x", "]"}], ",", " ",
+                     "pLoad", ",", " ", "nLoad"}], "]"}], " ", 
+                  RowBox[{
+                   RowBox[{"odex", "[", 
+                    RowBox[{"[", "5", "]"}], "]"}], "[", "x", "]"}]}]}]}], ",",
+                "\n", "       ", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"odex", "[", 
+                   RowBox[{"[", "6", "]"}], "]"}], "'"}], "[", "x", "]"}], 
+                " ", "==", " ", 
+                RowBox[{
+                 RowBox[{"odex", "[", 
+                  RowBox[{"[", "7", "]"}], "]"}], "[", "x", "]"}]}], ",", 
+               "\n", "       ", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"odex", "[", 
+                   RowBox[{"[", "7", "]"}], "]"}], "'"}], "[", "x", "]"}], 
+                " ", "==", " ", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"bsFrNum", "[", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"odex", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], "[", "x", "]"}], ",", " ", 
+                    RowBox[{
+                    RowBox[{"odex", "[", 
+                    RowBox[{"[", "2", "]"}], "]"}], "[", "x", "]"}], ",", 
+                    "\n", "          ", 
+                    RowBox[{
+                    RowBox[{"odex", "[", 
+                    RowBox[{"[", "3", "]"}], "]"}], "[", "x", "]"}], ",", " ",
+                     "pLoad", ",", " ", "nLoad"}], "]"}], " ", 
+                  RowBox[{
+                   RowBox[{"odex", "[", 
+                    RowBox[{"[", "6", "]"}], "]"}], "[", "x", "]"}]}], " ", "+",
+                  "\n", "          ", 
+                 RowBox[{
+                  RowBox[{"bsFpNum", "[", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"odex", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], "[", "x", "]"}], ",", " ", 
+                    RowBox[{
+                    RowBox[{"odex", "[", 
+                    RowBox[{"[", "2", "]"}], "]"}], "[", "x", "]"}], ",", 
+                    "\n", "          ", 
+                    RowBox[{
+                    RowBox[{"odex", "[", 
+                    RowBox[{"[", "3", "]"}], "]"}], "[", "x", "]"}], ",", " ",
+                     "pLoad", ",", " ", "nLoad"}], "]"}], " ", 
+                  RowBox[{
+                   RowBox[{"odex", "[", 
+                    RowBox[{"[", "7", "]"}], "]"}], "[", "x", "]"}]}]}]}], ",",
+                "\n", "       ", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"odex", "[", 
+                   RowBox[{"[", "8", "]"}], "]"}], "'"}], "[", "x", "]"}], 
+                " ", "==", " ", 
+                RowBox[{
+                 RowBox[{"bsFpNum", "[", 
+                  RowBox[{
+                   RowBox[{
+                    RowBox[{"odex", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], "[", "x", "]"}], ",", " ", 
+                   RowBox[{
+                    RowBox[{"odex", "[", 
+                    RowBox[{"[", "2", "]"}], "]"}], "[", "x", "]"}], ",", 
+                   "\n", "          ", 
+                   RowBox[{
+                    RowBox[{"odex", "[", 
+                    RowBox[{"[", "3", "]"}], "]"}], "[", "x", "]"}], ",", " ",
+                    "pLoad", ",", " ", "nLoad"}], "]"}], " ", 
+                 RowBox[{
+                  RowBox[{"odex", "[", 
+                   RowBox[{"[", "8", "]"}], "]"}], "[", "x", "]"}]}]}], ",", 
+               "\n", "       ", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"odex", "[", 
+                  RowBox[{"[", "1", "]"}], "]"}], "[", "0", "]"}], " ", "==", 
+                " ", 
+                RowBox[{"peak", "[", 
+                 RowBox[{"[", "1", "]"}], "]"}]}], ",", " ", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"odex", "[", 
+                  RowBox[{"[", "2", "]"}], "]"}], "[", "0", "]"}], " ", "==", 
+                " ", "0"}], ",", "\n", "       ", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"odex", "[", 
+                  RowBox[{"[", "3", "]"}], "]"}], "[", "0", "]"}], " ", "==", 
+                " ", 
+                RowBox[{"peak", "[", 
+                 RowBox[{"[", "2", "]"}], "]"}]}], ",", "\n", "       ", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"odex", "[", 
+                  RowBox[{"[", "4", "]"}], "]"}], "[", "0", "]"}], " ", "==", 
+                " ", "1"}], ",", " ", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"odex", "[", 
+                  RowBox[{"[", "5", "]"}], "]"}], "[", "0", "]"}], " ", "==", 
+                " ", "0"}], ",", "\n", "       ", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"odex", "[", 
+                  RowBox[{"[", "6", "]"}], "]"}], "[", "0", "]"}], " ", "==", 
+                " ", "0"}], ",", " ", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"odex", "[", 
+                  RowBox[{"[", "7", "]"}], "]"}], "[", "0", "]"}], " ", "==", 
+                " ", "1"}], ",", "\n", "       ", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"odex", "[", 
+                  RowBox[{"[", "8", "]"}], "]"}], "[", "0", "]"}], " ", "==", 
+                " ", "1"}]}], "}"}], ",", "\n", "      ", "odex", ",", " ", 
+             RowBox[{"{", 
+              RowBox[{"x", ",", " ", "0", ",", " ", "length"}], "}"}], ",", 
+             " ", 
+             RowBox[{"WorkingPrecision", " ", "->", " ", "nPrec"}], ",", "\n",
+              "      ", 
+             RowBox[{"AccuracyGoal", " ", "->", " ", 
+              RowBox[{"Min", "[", 
+               RowBox[{"28", ",", " ", 
+                RowBox[{"nPrec", " ", "-", " ", "10"}]}], "]"}]}], ",", "\n", 
+             "      ", 
+             RowBox[{"PrecisionGoal", " ", "->", " ", 
+              RowBox[{"Min", "[", 
+               RowBox[{"26", ",", " ", 
+                RowBox[{"nPrec", " ", "-", " ", "12"}]}], "]"}]}], ",", "\n", 
+             "      ", 
+             RowBox[{"MaxSteps", " ", "->", " ", "Infinity"}]}], "]"}], ",", 
+           " ", "$Failed", ",", " ", 
+           RowBox[{"{", 
+            RowBox[{"NDSolveValue", "::", "ndsz"}], "}"}]}], "]"}]}]}], ";", 
+       "\n", "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"rh", " ", "===", " ", "$Failed"}], ",", "\n", "    ", 
+         RowBox[{"Return", "[", 
+          RowBox[{"<|", 
+           RowBox[{
+            RowBox[{"\"\<DeltaP\>\"", " ", "->", " ", "deltaP"}], ",", " ", 
+            RowBox[{"\"\<a\>\"", " ", "->", " ", 
+             RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", "\n", "      ", 
+            
+            
+            RowBox[{"\"\<status\>\"", " ", "->", 
+             " ", "\"\<variationalSolveFailed\>\""}], ",", " ", 
+            
+            RowBox[{"\"\<bootstrapEstimate\>\"", " ", "->", " ", 
+             "missing"}]}], "|>"}], "]"}]}], "]"}], ";", "\n", "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"!", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"rh", "[", "\"\<Domain\>\"", "]"}], "[", 
+             RowBox[{"[", 
+              RowBox[{"1", ",", " ", "2"}], "]"}], "]"}], " ", ">=", " ", 
+            "length"}], "]"}]}], ",", "\n", "    ", 
+         RowBox[{"Return", "[", 
+          RowBox[{"<|", 
+           RowBox[{
+            RowBox[{"\"\<DeltaP\>\"", " ", "->", " ", "deltaP"}], ",", " ", 
+            RowBox[{"\"\<a\>\"", " ", "->", " ", 
+             RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", "\n", "      ", 
+            
+            
+            RowBox[{"\"\<status\>\"", " ", "->", 
+             " ", "\"\<variationalDomainIncomplete\>\""}], ",", "\n", 
+            "      ", 
+            
+            RowBox[{"\"\<bootstrapEstimate\>\"", " ", "->", " ", 
+             "missing"}]}], "|>"}], "]"}]}], "]"}], ";", "\n", "\n", "  ", 
+       RowBox[{"grid", " ", "=", " ", 
+        RowBox[{"N", "[", 
+         RowBox[{
+          RowBox[{"Subdivide", "[", 
+           RowBox[{"0", ",", " ", 
+            RowBox[{"Rationalize", "[", 
+             RowBox[{"length", ",", " ", "0"}], "]"}], ",", "\n", "      ", 
+            RowBox[{"Round", "[", 
+             RowBox[{"length", "/", "gridStep"}], "]"}]}], "]"}], ",", " ", 
+          "nPrec"}], "]"}]}], ";", "\n", "  ", 
+       RowBox[{"v", " ", "=", " ", 
+        RowBox[{"vh", " ", "/@", " ", "grid"}]}], ";", " ", 
+       RowBox[{"d", " ", "=", " ", 
+        RowBox[{"dh", " ", "/@", " ", "grid"}]}], ";", "\n", "  ", 
+       RowBox[{"u", " ", "=", " ", 
+        RowBox[{"uh", " ", "/@", " ", "grid"}]}], ";", " ", 
+       RowBox[{"e", " ", "=", " ", 
+        RowBox[{"eh", " ", "/@", " ", "grid"}]}], ";", "\n", "  ", 
+       RowBox[{"h", " ", "=", " ", 
+        RowBox[{"MapThread", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"Max", "[", 
+            RowBox[{
+             RowBox[{"Abs", "[", "#1", "]"}], ",", " ", 
+             RowBox[{
+              RowBox[{"Abs", "[", "#2", "]"}], "/", "kappa"}]}], "]"}], " ", 
+           "&"}], ",", " ", 
+          RowBox[{"{", 
+           RowBox[{"v", ",", " ", "d"}], "}"}]}], "]"}]}], ";", "\n", "  ", 
+       RowBox[{"wrDirect", " ", "=", " ", 
+        RowBox[{
+         RowBox[{"v", " ", "e"}], " ", "-", " ", 
+         RowBox[{"d", " ", "u"}]}]}], ";", "\n", "  ", 
+       RowBox[{"wrIntegrated", " ", "=", " ", 
+        RowBox[{"wh", " ", "/@", " ", "grid"}]}], ";", "\n", "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"!", 
+           RowBox[{"VectorQ", "[", 
+            RowBox[{"wrIntegrated", ",", " ", "NumericQ"}], "]"}]}], " ", "||",
+           "\n", "     ", 
+          RowBox[{"!", 
+           RowBox[{"VectorQ", "[", 
+            RowBox[{"wrDirect", ",", " ", "NumericQ"}], "]"}]}], " ", "||", 
+          "\n", "     ", 
+          RowBox[{"!", 
+           RowBox[{"TrueQ", "[", 
+            RowBox[{
+             RowBox[{"Min", "[", "wrIntegrated", "]"}], " ", ">", " ", "0"}], 
+            "]"}]}]}], ",", "\n", "    ", 
+         RowBox[{"Return", "[", 
+          RowBox[{"<|", 
+           RowBox[{
+            RowBox[{"\"\<DeltaP\>\"", " ", "->", " ", "deltaP"}], ",", " ", 
+            RowBox[{"\"\<a\>\"", " ", "->", " ", 
+             RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", "\n", "      ", 
+            
+            
+            RowBox[{"\"\<status\>\"", " ", "->", 
+             " ", "\"\<wronskianInvalid\>\""}], ",", "\n", "      ", 
+            
+            RowBox[{"\"\<bootstrapEstimate\>\"", " ", "->", " ", 
+             "missing"}]}], "|>"}], "]"}]}], "]"}], ";", "\n", "  ", 
+       RowBox[{"wrRelativeDiscrepancy", " ", "=", " ", 
+        RowBox[{"Max", "[", 
+         RowBox[{"Abs", "[", 
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{"wrDirect", " ", "-", " ", "wrIntegrated"}], ")"}], "/", 
+           "wrIntegrated"}], "]"}], "]"}]}], ";", "\n", "  ", 
+       RowBox[{"tail", " ", "=", " ", 
+        RowBox[{
+         RowBox[{"rh", "[", "length", "]"}], " ", "-", " ", 
+         RowBox[{"state", "[", "\"\<a\>\"", "]"}]}]}], ";", "\n", "  ", 
+       RowBox[{"stateResidual", " ", "=", " ", 
+        RowBox[{"Max", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"Abs", "[", 
+            RowBox[{"(", 
+             RowBox[{"bsConstraint", " ", "/.", " ", 
+              RowBox[{"{", "\n", "       ", 
+               RowBox[{
+                RowBox[{"bsR", " ", "->", " ", 
+                 RowBox[{"rh", "[", "#", "]"}]}], ",", " ", 
+                RowBox[{"bsP", " ", "->", " ", 
+                 RowBox[{"ph", "[", "#", "]"}]}], ",", " ", 
+                RowBox[{"bsZ", " ", "->", " ", 
+                 RowBox[{"zh", "[", "#", "]"}]}], ",", "\n", "       ", 
+                RowBox[{"bsLoad", " ", "->", " ", "pLoad"}], ",", " ", 
+                RowBox[{"bsAxial", " ", "->", " ", "nLoad"}]}], "}"}]}], 
+             ")"}], "]"}], " ", "&"}], " ", "/@", " ", "grid"}], "]"}]}], ";",
+        "\n", "  ", 
+       RowBox[{"farH", " ", "=", " ", 
+        RowBox[{"firstIntegralValue", "[", 
+         RowBox[{
+          RowBox[{"state", "[", "\"\<a\>\"", "]"}], ",", " ", 
+          RowBox[{"state", "[", "\"\<lambda\>\"", "]"}]}], "]"}]}], ";", "\n",
+        "  ", 
+       RowBox[{"energyResidual", " ", "=", " ", 
+        RowBox[{"Max", "[", 
+         RowBox[{"Table", "[", "\n", "     ", 
+          RowBox[{
+           RowBox[{"With", "[", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"q", " ", "=", " ", 
+               RowBox[{"Sqrt", "[", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"ph", "[", "xi", "]"}], "^", "2"}], " ", "+", " ", 
+                 RowBox[{
+                  RowBox[{"zh", "[", "xi", "]"}], "^", "2"}]}], "]"}]}], 
+              "}"}], ",", "\n", "       ", 
+             RowBox[{"Abs", "[", 
+              RowBox[{
+               RowBox[{"w", "[", 
+                RowBox[{
+                 RowBox[{"rh", "[", "xi", "]"}], ",", " ", "q"}], "]"}], " ", 
+               "-", " ", 
+               RowBox[{"q", " ", 
+                RowBox[{"w2", "[", 
+                 RowBox[{
+                  RowBox[{"rh", "[", "xi", "]"}], ",", " ", "q"}], "]"}]}], 
+               " ", "-", " ", "farH"}], "]"}]}], "]"}], ",", "\n", "     ", 
+           RowBox[{"{", 
+            RowBox[{"xi", ",", " ", "grid"}], "}"}]}], "]"}], "]"}]}], ";", 
+       "\n", "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"!", 
+           RowBox[{"TrueQ", "[", 
+            RowBox[{"tail", " ", ">", " ", "0"}], "]"}]}], " ", "||", " ", 
+          RowBox[{"!", 
+           RowBox[{"TrueQ", "[", 
+            RowBox[{
+             RowBox[{"ph", "[", "length", "]"}], " ", "<", " ", "0"}], 
+            "]"}]}], " ", "||", "\n", "     ", 
+          RowBox[{"!", 
+           RowBox[{"TrueQ", "[", 
+            RowBox[{"deltaA", " ", "<", " ", "0"}], "]"}]}], " ", "||", " ", 
+          RowBox[{"!", 
+           RowBox[{"TrueQ", "[", 
+            RowBox[{"stateResidual", " ", "<", " ", 
+             RowBox[{"10", "^", 
+              RowBox[{"-", "8"}]}]}], "]"}]}], " ", "||", "\n", "     ", 
+          RowBox[{"!", 
+           RowBox[{"TrueQ", "[", 
+            RowBox[{"energyResidual", " ", "<", " ", 
+             RowBox[{"10", "^", 
+              RowBox[{"-", "8"}]}]}], "]"}]}]}], ",", "\n", "    ", 
+         RowBox[{"Return", "[", 
+          RowBox[{"<|", 
+           RowBox[{
+            RowBox[{"\"\<DeltaP\>\"", " ", "->", " ", "deltaP"}], ",", " ", 
+            RowBox[{"\"\<a\>\"", " ", "->", " ", 
+             RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", "\n", "      ", 
+            
+            
+            RowBox[{"\"\<status\>\"", " ", "->", 
+             " ", "\"\<trajectoryReliabilityFailed\>\""}], ",", " ", 
+            RowBox[{"\"\<tail\>\"", " ", "->", " ", "tail"}], ",", "\n", 
+            "      ", 
+            
+            RowBox[{"\"\<constraintResidual\>\"", " ", "->", " ", 
+             "stateResidual"}], ",", "\n", "      ", 
+            
+            RowBox[{"\"\<firstIntegralResidual\>\"", " ", "->", " ", 
+             "energyResidual"}], ",", "\n", "      ", 
+            
+            RowBox[{"\"\<wronskianRelativeDiscrepancy\>\"", " ", "->", " ", 
+             "wrRelativeDiscrepancy"}], ",", "\n", "      ", 
+            
+            RowBox[{"\"\<bootstrapEstimate\>\"", " ", "->", " ", 
+             "missing"}]}], "|>"}], "]"}]}], "]"}], ";", "\n", "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"!", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"wrRelativeDiscrepancy", " ", "<", " ", 
+            RowBox[{"10", "^", 
+             RowBox[{"-", "8"}]}]}], "]"}]}], ",", "\n", "    ", 
+         RowBox[{"Return", "[", 
+          RowBox[{"<|", 
+           RowBox[{
+            RowBox[{"\"\<DeltaP\>\"", " ", "->", " ", "deltaP"}], ",", " ", 
+            RowBox[{"\"\<a\>\"", " ", "->", " ", 
+             RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", "\n", "      ", 
+            
+            
+            RowBox[{"\"\<status\>\"", " ", "->", 
+             " ", "\"\<wronskianCheckFailed\>\""}], ",", "\n", "      ", 
+            
+            RowBox[{"\"\<wronskianRelativeDiscrepancy\>\"", " ", "->", " ", 
+             "wrRelativeDiscrepancy"}], ",", "\n", "      ", 
+            
+            RowBox[{"\"\<bootstrapEstimate\>\"", " ", "->", " ", 
+             "missing"}]}], "|>"}], "]"}]}], "]"}], ";", "\n", "\n", "  ", 
+       RowBox[{"hMaxLocation", " ", "=", " ", 
+        RowBox[{"grid", "[", 
+         RowBox[{"[", 
+          RowBox[{"First", "@", 
+           RowBox[{"Ordering", "[", 
+            RowBox[{"h", ",", " ", 
+             RowBox[{"-", "1"}]}], "]"}]}], "]"}], "]"}]}], ";", "\n", "\n", 
+       "  ", 
+       RowBox[{"hess", " ", "=", " ", 
+        RowBox[{"Table", "[", "\n", "    ", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"bsFrrNum", "[", 
+             RowBox[{
+              RowBox[{"rh", "[", 
+               RowBox[{"grid", "[", 
+                RowBox[{"[", "j", "]"}], "]"}], "]"}], ",", " ", 
+              RowBox[{"ph", "[", 
+               RowBox[{"grid", "[", 
+                RowBox[{"[", "j", "]"}], "]"}], "]"}], ",", " ", 
+              RowBox[{"zh", "[", 
+               RowBox[{"grid", "[", 
+                RowBox[{"[", "j", "]"}], "]"}], "]"}], ",", " ", "pLoad", ",",
+               " ", "nLoad"}], "]"}], ",", "\n", "     ", 
+            RowBox[{"bsFrpNum", "[", 
+             RowBox[{
+              RowBox[{"rh", "[", 
+               RowBox[{"grid", "[", 
+                RowBox[{"[", "j", "]"}], "]"}], "]"}], ",", " ", 
+              RowBox[{"ph", "[", 
+               RowBox[{"grid", "[", 
+                RowBox[{"[", "j", "]"}], "]"}], "]"}], ",", " ", 
+              RowBox[{"zh", "[", 
+               RowBox[{"grid", "[", 
+                RowBox[{"[", "j", "]"}], "]"}], "]"}], ",", " ", "pLoad", ",",
+               " ", "nLoad"}], "]"}], ",", "\n", "     ", 
+            RowBox[{"bsFppNum", "[", 
+             RowBox[{
+              RowBox[{"rh", "[", 
+               RowBox[{"grid", "[", 
+                RowBox[{"[", "j", "]"}], "]"}], "]"}], ",", " ", 
+              RowBox[{"ph", "[", 
+               RowBox[{"grid", "[", 
+                RowBox[{"[", "j", "]"}], "]"}], "]"}], ",", " ", 
+              RowBox[{"zh", "[", 
+               RowBox[{"grid", "[", 
+                RowBox[{"[", "j", "]"}], "]"}], "]"}], ",", " ", "pLoad", ",",
+               " ", "nLoad"}], "]"}]}], "}"}], ",", "\n", "    ", 
+          RowBox[{"{", 
+           RowBox[{"j", ",", " ", 
+            RowBox[{"Length", "[", "grid", "]"}]}], "}"}]}], "]"}]}], ";", 
+       "\n", "  ", 
+       RowBox[{"mLocal", " ", "=", " ", 
+        RowBox[{
+         RowBox[{
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{
+             RowBox[{"Abs", "[", 
+              RowBox[{"#", "[", 
+               RowBox[{"[", "1", "]"}], "]"}], "]"}], " ", "+", " ", 
+             RowBox[{"2", " ", "kappa", " ", 
+              RowBox[{"Abs", "[", 
+               RowBox[{"#", "[", 
+                RowBox[{"[", "2", "]"}], "]"}], "]"}]}], " ", "+", "\n", 
+             "       ", 
+             RowBox[{
+              RowBox[{"kappa", "^", "2"}], " ", 
+              RowBox[{"Abs", "[", 
+               RowBox[{"#", "[", 
+                RowBox[{"[", "3", "]"}], "]"}], "]"}]}]}], ")"}], "/", "2"}], 
+          " ", "&"}], " ", "/@", " ", "hess"}]}], ";", "\n", "\n", "  ", 
+       RowBox[{"thetaGrid", " ", "=", " ", 
+        RowBox[{"Table", "[", "\n", "    ", 
+         RowBox[{
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"i", " ", "==", " ", "1"}], ",", " ", "0", ",", "\n", 
+            "      ", 
+            RowBox[{"With", "[", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{"values", " ", "=", " ", 
+                RowBox[{"Table", "[", "\n", "          ", 
+                 RowBox[{
+                  RowBox[{"With", "[", 
+                   RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"g", " ", "=", " ", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"u", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], " ", 
+                    RowBox[{"v", "[", 
+                    RowBox[{"[", "j", "]"}], "]"}]}], " ", "-", " ", 
+                    RowBox[{
+                    RowBox[{"v", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], " ", 
+                    RowBox[{"u", "[", 
+                    RowBox[{"[", "j", "]"}], "]"}]}]}], ")"}], "/", 
+                    RowBox[{"wrIntegrated", "[", 
+                    RowBox[{"[", "j", "]"}], "]"}]}]}], ",", "\n", 
+                    "                ", 
+                    RowBox[{"gp", " ", "=", " ", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"e", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], " ", 
+                    RowBox[{"v", "[", 
+                    RowBox[{"[", "j", "]"}], "]"}]}], " ", "-", " ", 
+                    RowBox[{
+                    RowBox[{"d", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], " ", 
+                    RowBox[{"u", "[", 
+                    RowBox[{"[", "j", "]"}], "]"}]}]}], ")"}], "/", 
+                    RowBox[{"wrIntegrated", "[", 
+                    RowBox[{"[", "j", "]"}], "]"}]}]}]}], "}"}], ",", "\n", 
+                    "           ", 
+                    RowBox[{
+                    RowBox[{"Max", "[", 
+                    RowBox[{
+                    RowBox[{"Abs", "[", "g", "]"}], ",", " ", 
+                    RowBox[{
+                    RowBox[{"Abs", "[", "gp", "]"}], "/", "kappa"}]}], "]"}], 
+                    " ", 
+                    RowBox[{"mLocal", "[", 
+                    RowBox[{"[", "j", "]"}], "]"}], " ", 
+                    RowBox[{
+                    RowBox[{"h", "[", 
+                    RowBox[{"[", "j", "]"}], "]"}], "^", "2"}]}]}], "]"}], ",",
+                   "\n", "          ", 
+                  RowBox[{"{", 
+                   RowBox[{"j", ",", " ", "i"}], "}"}]}], "]"}]}], "}"}], ",",
+               "\n", "       ", 
+              RowBox[{
+               RowBox[{"Abs", "[", "deltaA", "]"}], " ", 
+               RowBox[{"(", 
+                RowBox[{
+                 RowBox[{"Total", "[", "values", "]"}], " ", "-", " ", 
+                 RowBox[{
+                  RowBox[{"(", 
+                   RowBox[{
+                    RowBox[{"First", "[", "values", "]"}], " ", "+", " ", 
+                    RowBox[{"Last", "[", "values", "]"}]}], ")"}], "/", 
+                  "2"}]}], ")"}], "\n", "         ", 
+               RowBox[{
+                RowBox[{"(", 
+                 RowBox[{"length", "/", 
+                  RowBox[{"(", 
+                   RowBox[{
+                    RowBox[{"Length", "[", "grid", "]"}], " ", "-", " ", 
+                    "1"}], ")"}]}], ")"}], "/", 
+                RowBox[{"h", "[", 
+                 RowBox[{"[", "i", "]"}], "]"}]}]}]}], "]"}]}], "]"}], ",", 
+          "\n", "    ", 
+          RowBox[{"{", 
+           RowBox[{"i", ",", " ", 
+            RowBox[{"Length", "[", "grid", "]"}]}], "}"}]}], "]"}]}], ";", 
+       "\n", "  ", 
+       RowBox[{"theta", " ", "=", " ", 
+        RowBox[{"Max", "[", "thetaGrid", "]"}]}], ";", "\n", "  ", 
+       RowBox[{"thetaMaxLocation", " ", "=", " ", 
+        RowBox[{"grid", "[", 
+         RowBox[{"[", 
+          RowBox[{"First", "@", 
+           RowBox[{"Ordering", "[", 
+            RowBox[{"thetaGrid", ",", " ", 
+             RowBox[{"-", "1"}]}], "]"}]}], "]"}], "]"}]}], ";", "\n", "  ", 
+       RowBox[{"thetaBuffered", " ", "=", " ", 
+        RowBox[{"hessianSafety", " ", "theta"}]}], ";", "\n", "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"!", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"0", " ", "<", " ", "thetaBuffered", " ", "<", " ", 
+            RowBox[{"1", "/", "4"}]}], "]"}]}], ",", "\n", "    ", 
+         RowBox[{"Return", "[", 
+          RowBox[{"<|", 
+           RowBox[{
+            RowBox[{"\"\<DeltaP\>\"", " ", "->", " ", "deltaP"}], ",", " ", 
+            RowBox[{"\"\<a\>\"", " ", "->", " ", 
+             RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", "\n", "      ", 
+            
+            
+            RowBox[{"\"\<status\>\"", " ", "->", 
+             " ", "\"\<bootstrapNotClosed\>\""}], ",", " ", 
+            RowBox[{"\"\<thetaBuffered\>\"", " ", "->", " ", 
+             "thetaBuffered"}], ",", "\n", "      ", 
+            RowBox[{"\"\<hMaxLocation\>\"", " ", "->", " ", "hMaxLocation"}], 
+            ",", "\n", "      ", 
+            
+            RowBox[{"\"\<thetaMaxLocation\>\"", " ", "->", " ", 
+             "thetaMaxLocation"}], ",", "\n", "      ", 
+            
+            RowBox[{"\"\<wronskianRelativeDiscrepancy\>\"", " ", "->", " ", 
+             "wrRelativeDiscrepancy"}], ",", "\n", "      ", 
+            
+            RowBox[{"\"\<bootstrapEstimate\>\"", " ", "->", " ", 
+             "missing"}]}], "|>"}], "]"}]}], "]"}], ";", "\n", "  ", 
+       RowBox[{"factor", " ", "=", " ", 
+        RowBox[{"2", "/", 
+         RowBox[{"(", 
+          RowBox[{"1", " ", "+", " ", 
+           RowBox[{"Sqrt", "[", 
+            RowBox[{"1", " ", "-", " ", 
+             RowBox[{"4", " ", "thetaBuffered"}]}], "]"}]}], ")"}]}]}], ";", 
+       "\n", "  ", 
+       RowBox[{"lin", " ", "=", " ", 
+        RowBox[{
+         RowBox[{"Abs", "[", "deltaA", "]"}], " ", 
+         RowBox[{"Max", "[", "h", "]"}]}]}], ";", "\n", "  ", 
+       RowBox[{"estimate", " ", "=", " ", 
+        RowBox[{"factor", " ", "lin"}]}], ";", "\n", "  ", 
+       RowBox[{"<|", 
+        RowBox[{
+         RowBox[{"\"\<DeltaP\>\"", " ", "->", " ", "deltaP"}], ",", " ", 
+         RowBox[{"\"\<a\>\"", " ", "->", " ", 
+          RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", "\n", "    ", 
+         RowBox[{"\"\<omega\>\"", " ", "->", " ", 
+          RowBox[{"state", "[", "\"\<omega\>\"", "]"}]}], ",", " ", 
+         RowBox[{"\"\<kappaL\>\"", " ", "->", " ", 
+          RowBox[{"kappa", " ", "length"}]}], ",", "\n", "    ", 
+         RowBox[{"\"\<B\>\"", " ", "->", " ", 
+          RowBox[{"orbit", "[", "\"\<B\>\"", "]"}]}], ",", " ", 
+         RowBox[{"\"\<centerDifference\>\"", " ", "->", " ", "deltaA"}], ",", 
+         "\n", "    ", 
+         RowBox[{"\"\<linearEstimate\>\"", " ", "->", " ", "lin"}], ",", " ", 
+         
+         RowBox[{"\"\<theta\>\"", " ", "->", " ", "theta"}], ",", "\n", 
+         "    ", 
+         RowBox[{"\"\<thetaBuffered\>\"", " ", "->", " ", "thetaBuffered"}], ",",
+          "\n", "    ", 
+         RowBox[{"\"\<bootstrapFactor\>\"", " ", "->", " ", "factor"}], ",", 
+         "\n", "    ", 
+         RowBox[{"\"\<bootstrapEstimate\>\"", " ", "->", " ", "estimate"}], ",",
+          "\n", "    ", 
+         RowBox[{"\"\<constraintResidual\>\"", " ", "->", " ", 
+          "stateResidual"}], ",", "\n", "    ", 
+         RowBox[{"\"\<firstIntegralResidual\>\"", " ", "->", " ", 
+          "energyResidual"}], ",", "\n", "    ", 
+         RowBox[{"\"\<minimumWronskian\>\"", " ", "->", " ", 
+          RowBox[{"Min", "[", "wrIntegrated", "]"}]}], ",", "\n", "    ", 
+         RowBox[{"\"\<wronskianRelativeDiscrepancy\>\"", " ", "->", " ", 
+          "wrRelativeDiscrepancy"}], ",", "\n", "    ", 
+         RowBox[{"\"\<hMaxLocation\>\"", " ", "->", " ", "hMaxLocation"}], ",",
+          "\n", "    ", 
+         RowBox[{"\"\<thetaMaxLocation\>\"", " ", "->", " ", 
+          "thetaMaxLocation"}], ",", "\n", "    ", 
+         RowBox[{"\"\<tail\>\"", " ", "->", " ", "tail"}], ",", "\n", "    ", 
+         
+         RowBox[{"\"\<workingPrecision\>\"", " ", "->", " ", "nPrec"}], ",", 
+         "\n", "    ", 
+         RowBox[{"\"\<homoclinicPeak\>\"", " ", "->", " ", "peak"}], ",", 
+         "\n", "    ", 
+         RowBox[{"\"\<status\>\"", " ", "->", " ", "status"}]}], "|>"}]}]}], 
+     "\n", "]"}]}], ";"}], "\n", "\n", 
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{
+    "Reconstruct", " ", "the", " ", "load", " ", "states", " ", "of", " ", 
+     "the", " ", "existing", " ", "threshold", " ", "figure"}], ",", " ", 
+    RowBox[{
+     RowBox[{
+     "without", "\n", "   ", "recomputing", " ", "the", " ", "costly", " ", 
+      "length"}], "-", 
+     RowBox[{"threshold", " ", 
+      RowBox[{"curve", ".", " ", "A"}], " ", "refined", " ", "set", " ", "of",
+       " ", "states", " ", "beyond", " ", "the", "\n", "   ", "plotted", " ", 
+      "crossover", " ", "is", " ", "supplemented", " ", "by", " ", "four", " ",
+       "specified", " ", "loading", " ", 
+      RowBox[{"states", "."}]}]}]}], " ", "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"bsSourceStates", "[", "]"}], " ", ":=", " ", 
+    RowBox[{"Module", "[", "\n", "  ", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "bif", ",", " ", "maxwell", ",", " ", "pCritical", ",", " ", "aBif", ",",
+         " ", "aMax", ",", " ", "aLast", ",", " ", "tGrid", ",", " ", 
+        "aValues", ",", "\n", "   ", "lambdaGuess", ",", " ", 
+        RowBox[{"rows", " ", "=", " ", 
+         RowBox[{"{", "}"}]}], ",", " ", "s", ",", " ", "deltaP", ",", " ", 
+        "extras", ",", " ", "base", ",", " ", "near", ",", " ", 
+        "extraState"}], "}"}], ",", "\n", "  ", 
+      RowBox[{
+       RowBox[{"bif", " ", "=", " ", 
+        RowBox[{"finiteDomainBifurcationData", "[", 
+         RowBox[{"10", ",", " ", "0"}], "]"}]}], ";", "\n", "  ", 
+       RowBox[{"maxwell", " ", "=", " ", 
+        RowBox[{"maxwellData", "[", 
+         RowBox[{"0", ",", " ", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"117", "/", "100"}], ",", " ", 
+            RowBox[{"9", "/", "10"}]}], "}"}], ",", " ", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"579", "/", "100"}], ",", " ", 
+            RowBox[{"41", "/", "10"}]}], "}"}], ",", " ", 
+          RowBox[{"119", "/", "250"}]}], "]"}]}], ";", "\n", "  ", 
+       RowBox[{"pCritical", " ", "=", " ", 
+        RowBox[{"bif", "[", "\"\<Pcritical\>\"", "]"}]}], ";", "\n", "  ", 
+       RowBox[{"aBif", " ", "=", " ", 
+        RowBox[{
+         RowBox[{"bif", "[", "\"\<saddleState\>\"", "]"}], "[", "\"\<a\>\"", 
+         "]"}]}], ";", "\n", "  ", 
+       RowBox[{"aMax", " ", "=", " ", 
+        RowBox[{
+         RowBox[{"maxwell", "[", "\"\<lowState\>\"", "]"}], "[", "\"\<a\>\"", 
+         "]"}]}], ";", "\n", "  ", 
+       RowBox[{"aLast", " ", "=", " ", 
+        RowBox[{"aMax", " ", "+", " ", 
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"aBif", " ", "-", " ", "aMax"}], ")"}], "/", "1000"}]}]}], 
+       ";", "\n", "  ", 
+       RowBox[{"tGrid", " ", "=", " ", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"1", " ", "-", " ", 
+           RowBox[{"Cos", "[", 
+            RowBox[{"Pi", " ", 
+             RowBox[{"Subdivide", "[", 
+              RowBox[{"0", ",", " ", "1", ",", " ", "64"}], "]"}]}], "]"}]}], 
+          ")"}], "/", "2"}]}], ";", "\n", "  ", 
+       RowBox[{"aValues", " ", "=", " ", 
+        RowBox[{"Reverse", "@", 
+         RowBox[{"Sort", "@", 
+          RowBox[{"DeleteDuplicates", "@", 
+           RowBox[{"Join", "[", "\n", "    ", 
+            RowBox[{
+             RowBox[{"aBif", " ", "+", " ", 
+              RowBox[{
+               RowBox[{"(", 
+                RowBox[{"aLast", " ", "-", " ", "aBif"}], ")"}], " ", 
+               "tGrid"}]}], ",", "\n", "    ", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"151", "/", "100"}], ",", " ", 
+               RowBox[{"301", "/", "200"}], ",", " ", 
+               RowBox[{"3", "/", "2"}], ",", " ", 
+               RowBox[{"299", "/", "200"}], ",", " ", 
+               RowBox[{"149", "/", "100"}]}], "}"}]}], "]"}]}]}]}]}], ";", 
+       "\n", "  ", 
+       RowBox[{"lambdaGuess", " ", "=", " ", 
+        RowBox[{
+         RowBox[{"bif", "[", "\"\<saddleState\>\"", "]"}], 
+         "[", "\"\<lambda\>\"", "]"}]}], ";", "\n", "  ", 
+       RowBox[{"Do", "[", "\n", "    ", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"s", " ", "=", " ", 
+           RowBox[{"makeStateFromAxialForce", "[", 
+            RowBox[{
+             RowBox[{"Round", "[", 
+              RowBox[{"aa", ",", " ", 
+               RowBox[{"1", "/", 
+                RowBox[{"10", "^", "12"}]}]}], "]"}], ",", " ", "0", ",", " ",
+              "lambdaGuess"}], "]"}]}], ";", "\n", "    ", 
+          RowBox[{"lambdaGuess", " ", "=", " ", 
+           RowBox[{"s", "[", "\"\<lambda\>\"", "]"}]}], ";", "\n", "    ", 
+          RowBox[{"deltaP", " ", "=", " ", 
+           RowBox[{"pCritical", " ", "-", " ", 
+            RowBox[{"s", "[", "\"\<P\>\"", "]"}]}]}], ";", "\n", "    ", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"TrueQ", "[", 
+             RowBox[{"deltaP", " ", ">=", " ", "0.0074"}], "]"}], ",", "\n", 
+            "      ", 
+            RowBox[{"AppendTo", "[", 
+             RowBox[{"rows", ",", " ", 
+              RowBox[{"<|", 
+               RowBox[{
+                RowBox[{"\"\<DeltaP\>\"", " ", "->", " ", "deltaP"}], ",", 
+                " ", 
+                RowBox[{"\"\<state\>\"", " ", "->", " ", "s"}]}], "|>"}]}], 
+             "]"}]}], "]"}]}], ",", "\n", "    ", 
+         RowBox[{"{", 
+          RowBox[{"aa", ",", " ", "aValues"}], "}"}]}], "]"}], ";", "\n", 
+       "  ", 
+       RowBox[{"base", " ", "=", " ", "rows"}], ";", "\n", "  ", 
+       RowBox[{"extras", " ", "=", " ", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"3", "/", "400"}], ",", " ", "0.00744650883536", ",", " ", 
+          RowBox[{"3", "/", "250"}], ",", " ", 
+          RowBox[{"1", "/", "50"}]}], "}"}]}], ";", "\n", "  ", 
+       RowBox[{"Do", "[", "\n", "    ", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"near", " ", "=", " ", 
+           RowBox[{"First", "@", 
+            RowBox[{"Nearest", "[", 
+             RowBox[{
+              RowBox[{
+               RowBox[{
+                RowBox[{"(", 
+                 RowBox[{
+                  RowBox[{"#", "[", "\"\<DeltaP\>\"", "]"}], " ", "->", " ", 
+                  RowBox[{"#", "[", "\"\<state\>\"", "]"}]}], ")"}], " ", 
+                "&"}], " ", "/@", " ", "base"}], ",", " ", "ep"}], "]"}]}]}], 
+          ";", "\n", "    ", 
+          RowBox[{"extraState", " ", "=", " ", 
+           RowBox[{"stateAtPressure", "[", 
+            RowBox[{
+             RowBox[{"pCritical", " ", "-", " ", "ep"}], ",", " ", "0", ",", 
+             "\n", "      ", 
+             RowBox[{"near", "[", "\"\<a\>\"", "]"}], ",", " ", 
+             RowBox[{"near", "[", "\"\<lambda\>\"", "]"}]}], "]"}]}], ";", 
+          "\n", "    ", 
+          RowBox[{"AppendTo", "[", 
+           RowBox[{"rows", ",", " ", 
+            RowBox[{"<|", 
+             RowBox[{
+              RowBox[{"\"\<DeltaP\>\"", " ", "->", " ", 
+               RowBox[{"pCritical", " ", "-", " ", 
+                RowBox[{"extraState", "[", "\"\<P\>\"", "]"}]}]}], ",", "\n", 
+              "      ", 
+              RowBox[{"\"\<state\>\"", " ", "->", " ", "extraState"}]}], 
+             "|>"}]}], "]"}]}], ",", "\n", "    ", 
+         RowBox[{"{", 
+          RowBox[{"ep", ",", " ", "extras"}], "}"}]}], "]"}], ";", "\n", "  ", 
+       RowBox[{"rows", " ", "=", " ", 
+        RowBox[{"SortBy", "[", 
+         RowBox[{"rows", ",", " ", 
+          RowBox[{
+           RowBox[{"#", "[", "\"\<DeltaP\>\"", "]"}], " ", "&"}]}], "]"}]}], ";",
+        "\n", "  ", 
+       RowBox[{"Print", "[", 
+        RowBox[{"\"\<post-threshold source states: \>\"", ",", " ", 
+         RowBox[{"Length", "[", "base", "]"}], ",", "\n", 
+         "    ", "\"\<; total states: \>\"", ",", " ", 
+         RowBox[{"Length", "[", "rows", "]"}]}], "]"}], ";", "\n", "  ", 
+       "rows"}]}], "\n", "]"}]}], ";"}], "\n", "\n"}], "\n"}], "Input"],
+
+Cell["Direct prefactor construction", "Subsection"],
+
+Cell["Main function: bsKUpperAtState[row, peakGuess, referenceLength, bSampleCount, prefactorSafety]. Defaults: referenceLength = 10, bSampleCount = 41, prefactorSafety = 11/10. Key outputs: LStar is the length threshold; KRaw is the assembled prefactor before the safety factor; KUpper includes that factor; boundAtReferenceLength is KUpper Exp[-Sqrt[omega] referenceLength].", "Text"],
+
+Cell["\<\
+The prefactor combines the endpoint estimate from the length relation, the \
+conversion to the centre error, the scaled propagation gain, and the \
+nonlinear bootstrap factor. The final 10% safety factor is applied only after \
+these components have been assembled.\
+\>", "Text"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"Clear", "[", "bsKUpperAtState", "]"}], ";", 
+  RowBox[{
+   RowBox[{"bsKUpperAtState", "[", 
+    RowBox[{"row_Association", ",", "peakGuess_List", ",", 
+     RowBox[{"referenceLength_", ":", "10"}], ",", 
+     RowBox[{"bSampleCount_", ":", "41"}], ",", 
+     RowBox[{"prefactorSafety_", ":", 
+      FractionBox["11", "10"]}]}], "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "state", ",", "deltaP", ",", "peak", ",", "threshold", ",", "om", ",", 
+       "kappa", ",", "lStar", ",", "b0", ",", "bMin", ",", "bValues", ",", 
+       "bData", ",", "dRatios", ",", "dUpper", ",", "atThreshold", ",", 
+       "atReference", ",", "scaledGain", ",", "hUpper", ",", "factorUpper", ",",
+        "kRaw", ",", "kUpper", ",", "boundAtThreshold", ",", 
+       "boundAtReference", ",", "guardedThresholdEstimate", ",", 
+       "guardedReferenceEstimate", ",", "thresholdRatio", ",", 
+       "referenceRatio", ",", 
+       RowBox[{"status", "=", "\"\<success\>\""}], ",", 
+       RowBox[{"missing", "=", 
+        RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}]}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"state", "=", 
+       RowBox[{"row", "[", "\"\<state\>\"", "]"}]}], ";", 
+      RowBox[{"deltaP", "=", 
+       RowBox[{"row", "[", "\"\<DeltaP\>\"", "]"}]}], ";", 
+      RowBox[{"om", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{
+         RowBox[{"state", "[", "\"\<omega\>\"", "]"}], ",", "wp"}], "]"}]}], ";", 
+      RowBox[{"kappa", "=", 
+       SqrtBox["om"]}], ";", 
+      RowBox[{"peak", "=", 
+       RowBox[{"bsHomoclinicPeak", "[", 
+        RowBox[{"state", ",", "peakGuess"}], "]"}]}], ";", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"peak", "===", "$Failed"}], ",", 
+        RowBox[{"Return", "[", 
+         RowBox[{"Association", "[", 
+          RowBox[{
+           RowBox[{"\"\<DeltaP\>\"", "\[Rule]", "deltaP"}], ",", 
+           RowBox[{"\"\<a\>\"", "\[Rule]", 
+            RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", 
+           
+           RowBox[{"\"\<status\>\"", 
+            "\[Rule]", "\"\<homoclinicPeakFailed\>\""}], ",", 
+           RowBox[{"\"\<KUpper\>\"", "\[Rule]", "missing"}]}], "]"}], "]"}]}],
+        "]"}], ";", 
+      RowBox[{"threshold", "=", 
+       RowBox[{"thresholdAtState", "[", 
+        RowBox[{"state", ",", 
+         RowBox[{
+         "peak", "\[LeftDoubleBracket]", "1", "\[RightDoubleBracket]"}], ",", 
+         
+         RowBox[{
+         "peak", "\[LeftDoubleBracket]", "2", "\[RightDoubleBracket]"}], ",", 
+         
+         RowBox[{"N", "[", 
+          RowBox[{
+           SuperscriptBox["10", 
+            RowBox[{"Range", "[", 
+             RowBox[{
+              RowBox[{"-", "2"}], ",", 
+              RowBox[{"-", "6"}], ",", 
+              RowBox[{"-", "1"}]}], "]"}]], ",", "wp"}], "]"}], ",", 
+         FractionBox["1", "200"], ",", 
+         FractionBox["21", "20"], ",", 
+         RowBox[{"Max", "[", 
+          RowBox[{"25", ",", 
+           RowBox[{"Round", "[", "bSampleCount", "]"}]}], "]"}], ",", 
+         "False"}], "]"}]}], ";", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"!", 
+          RowBox[{"AssociationQ", "[", "threshold", "]"}]}], "||", 
+         RowBox[{
+          RowBox[{"threshold", "[", "\"\<status\>\"", "]"}], 
+          "=!=", "\"\<success\>\""}]}], ",", 
+        RowBox[{"Return", "[", 
+         RowBox[{"Association", "[", 
+          RowBox[{
+           RowBox[{"\"\<DeltaP\>\"", "\[Rule]", "deltaP"}], ",", 
+           RowBox[{"\"\<a\>\"", "\[Rule]", 
+            RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", 
+           
+           RowBox[{"\"\<status\>\"", 
+            "\[Rule]", "\"\<thresholdEvaluationFailed\>\""}], ",", 
+           RowBox[{"\"\<thresholdStatus\>\"", "\[Rule]", 
+            RowBox[{"If", "[", 
+             RowBox[{
+              RowBox[{"AssociationQ", "[", "threshold", "]"}], ",", 
+              RowBox[{"threshold", "[", "\"\<status\>\"", "]"}], ",", 
+              "missing"}], "]"}]}], ",", 
+           RowBox[{"\"\<KUpper\>\"", "\[Rule]", "missing"}]}], "]"}], "]"}]}],
+        "]"}], ";", 
+      RowBox[{"lStar", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{
+         RowBox[{"threshold", "[", "\"\<LStar\>\"", "]"}], ",", "wp"}], 
+        "]"}]}], ";", 
+      RowBox[{"b0", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{
+         RowBox[{"threshold", "[", "\"\<rawB0\>\"", "]"}], ",", "wp"}], 
+        "]"}]}], ";", 
+      RowBox[{"bMin", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{
+         FractionBox["om", 
+          SuperscriptBox["10", "6"]], ",", "wp"}], "]"}]}], ";", 
+      RowBox[{"bValues", "=", 
+       RowBox[{"Exp", "[", 
+        RowBox[{"Subdivide", "[", 
+         RowBox[{
+          RowBox[{"Log", "[", "bMin", "]"}], ",", 
+          RowBox[{"Log", "[", "b0", "]"}], ",", 
+          RowBox[{"Max", "[", 
+           RowBox[{"2", ",", 
+            RowBox[{
+             RowBox[{"Round", "[", "bSampleCount", "]"}], "-", "1"}]}], 
+           "]"}]}], "]"}], "]"}]}], ";", 
+      RowBox[{"bData", "=", 
+       RowBox[{"traceBRelation", "[", 
+        RowBox[{"state", ",", "bValues", ",", 
+         RowBox[{"threshold", "[", "\"\<continuationRPeak\>\"", "]"}], ",", 
+         RowBox[{"threshold", "[", "\"\<continuationZPeak\>\"", "]"}], ",", 
+         "False"}], "]"}]}], ";", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"Length", "[", "bData", "]"}], "=!=", 
+         RowBox[{"Length", "[", "bValues", "]"}]}], ",", 
+        RowBox[{"Return", "[", 
+         RowBox[{"Association", "[", 
+          RowBox[{
+           RowBox[{"\"\<DeltaP\>\"", "\[Rule]", "deltaP"}], ",", 
+           RowBox[{"\"\<a\>\"", "\[Rule]", 
+            RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", 
+           
+           RowBox[{"\"\<status\>\"", 
+            "\[Rule]", "\"\<turningCoefficientContinuationFailed\>\""}], ",", 
+           
+           RowBox[{"\"\<numberOfCompletedBPoints\>\"", "\[Rule]", 
+            RowBox[{"Length", "[", "bData", "]"}]}], ",", 
+           RowBox[{"\"\<KUpper\>\"", "\[Rule]", "missing"}]}], "]"}], "]"}]}],
+        "]"}], ";", 
+      RowBox[{"dRatios", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{
+            FractionBox[
+             RowBox[{"Abs", "[", 
+              RowBox[{
+               RowBox[{"#1", "[", "\"\<rPeak\>\"", "]"}], "-", 
+               RowBox[{
+               "peak", "\[LeftDoubleBracket]", "1", 
+                "\[RightDoubleBracket]"}]}], "]"}], 
+             SuperscriptBox[
+              RowBox[{"#1", "[", "\"\<B\>\"", "]"}], "2"]], "&"}], ")"}], "/@",
+           "bData"}], ",", "35"}], "]"}]}], ";", 
+      RowBox[{"dUpper", "=", 
+       RowBox[{"Max", "[", "dRatios", "]"}]}], ";", 
+      RowBox[{"atThreshold", "=", 
+       RowBox[{"Quiet", "[", 
+        RowBox[{
+         RowBox[{"bsBootstrapAtState", "[", 
+          RowBox[{"state", ",", "deltaP", ",", "peak", ",", "lStar", ",", 
+           FractionBox["1", "20"], ",", 
+           FractionBox["3", "2"]}], "]"}], ",", 
+         RowBox[{"{", 
+          StyleBox[
+           RowBox[{"InterpolatingFunction", "::", "dmval"}], "MessageName"], 
+          "}"}]}], "]"}]}], ";", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"!", 
+          RowBox[{"AssociationQ", "[", "atThreshold", "]"}]}], "||", 
+         RowBox[{
+          RowBox[{"atThreshold", "[", "\"\<status\>\"", "]"}], 
+          "=!=", "\"\<success\>\""}]}], ",", 
+        RowBox[{"Return", "[", 
+         RowBox[{"Association", "[", 
+          RowBox[{
+           RowBox[{"\"\<DeltaP\>\"", "\[Rule]", "deltaP"}], ",", 
+           RowBox[{"\"\<a\>\"", "\[Rule]", 
+            RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", 
+           RowBox[{"\"\<LStar\>\"", "\[Rule]", "lStar"}], ",", 
+           
+           RowBox[{"\"\<status\>\"", 
+            "\[Rule]", "\"\<thresholdBootstrapFailed\>\""}], ",", 
+           RowBox[{"\"\<bootstrapStatus\>\"", "\[Rule]", 
+            RowBox[{"If", "[", 
+             RowBox[{
+              RowBox[{"AssociationQ", "[", "atThreshold", "]"}], ",", 
+              RowBox[{"atThreshold", "[", "\"\<status\>\"", "]"}], ",", 
+              "missing"}], "]"}]}], ",", 
+           RowBox[{"\"\<KUpper\>\"", "\[Rule]", "missing"}]}], "]"}], "]"}]}],
+        "]"}], ";", 
+      RowBox[{"atReference", "=", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"Abs", "[", 
+           RowBox[{"lStar", "-", "referenceLength"}], "]"}], "<", 
+          FractionBox["1", 
+           SuperscriptBox["10", "10"]]}], ",", "atThreshold", ",", 
+         RowBox[{"Quiet", "[", 
+          RowBox[{
+           RowBox[{"bsBootstrapAtState", "[", 
+            RowBox[{
+            "state", ",", "deltaP", ",", "peak", ",", "referenceLength", ",", 
+             
+             FractionBox["1", "20"], ",", 
+             FractionBox["3", "2"]}], "]"}], ",", 
+           RowBox[{"{", 
+            StyleBox[
+             RowBox[{"InterpolatingFunction", "::", "dmval"}], "MessageName"],
+             "}"}]}], "]"}]}], "]"}]}], ";", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"!", 
+          RowBox[{"AssociationQ", "[", "atReference", "]"}]}], "||", 
+         RowBox[{
+          RowBox[{"atReference", "[", "\"\<status\>\"", "]"}], 
+          "=!=", "\"\<success\>\""}]}], ",", 
+        RowBox[{"Return", "[", 
+         RowBox[{"Association", "[", 
+          RowBox[{
+           RowBox[{"\"\<DeltaP\>\"", "\[Rule]", "deltaP"}], ",", 
+           RowBox[{"\"\<a\>\"", "\[Rule]", 
+            RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", 
+           RowBox[{"\"\<LStar\>\"", "\[Rule]", "lStar"}], ",", 
+           
+           RowBox[{"\"\<status\>\"", 
+            "\[Rule]", "\"\<referenceBootstrapFailed\>\""}], ",", 
+           RowBox[{"\"\<bootstrapStatus\>\"", "\[Rule]", 
+            RowBox[{"If", "[", 
+             RowBox[{
+              RowBox[{"AssociationQ", "[", "atReference", "]"}], ",", 
+              RowBox[{"atReference", "[", "\"\<status\>\"", "]"}], ",", 
+              "missing"}], "]"}]}], ",", 
+           RowBox[{"\"\<KUpper\>\"", "\[Rule]", "missing"}]}], "]"}], "]"}]}],
+        "]"}], ";", 
+      RowBox[{
+       RowBox[{"scaledGain", "[", "result_Association", "]"}], ":=", 
+       FractionBox[
+        RowBox[{
+         RowBox[{"Exp", "[", 
+          RowBox[{"-", 
+           RowBox[{"result", "[", "\"\<kappaL\>\"", "]"}]}], "]"}], " ", 
+         RowBox[{"result", "[", "\"\<linearEstimate\>\"", "]"}]}], 
+        RowBox[{"Abs", "[", 
+         RowBox[{"result", "[", "\"\<centerDifference\>\"", "]"}], "]"}]]}], ";", 
+      RowBox[{"hUpper", "=", 
+       RowBox[{"Max", "[", 
+        RowBox[{"scaledGain", "/@", 
+         RowBox[{"{", 
+          RowBox[{"atThreshold", ",", "atReference"}], "}"}]}], "]"}]}], ";", 
+      
+      RowBox[{"factorUpper", "=", 
+       RowBox[{"Max", "[", 
+        RowBox[{"Lookup", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"atThreshold", ",", "atReference"}], "}"}], 
+          ",", "\"\<bootstrapFactor\>\""}], "]"}], "]"}]}], ";", 
+      RowBox[{"kRaw", "=", 
+       RowBox[{"factorUpper", " ", "dUpper", " ", "hUpper", " ", 
+        RowBox[{"Exp", "[", 
+         RowBox[{"2", " ", 
+          RowBox[{"(", 
+           RowBox[{
+            RowBox[{"threshold", "[", "\"\<rawConstant\>\"", "]"}], "+", 
+            RowBox[{"threshold", "[", "\"\<delta\>\"", "]"}]}], ")"}]}], 
+         "]"}]}]}], ";", 
+      RowBox[{"kUpper", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{
+         RowBox[{"prefactorSafety", " ", "kRaw"}], ",", "30"}], "]"}]}], ";", 
+      
+      RowBox[{"boundAtThreshold", "=", 
+       RowBox[{"kUpper", " ", 
+        RowBox[{"Exp", "[", 
+         RowBox[{
+          RowBox[{"-", "kappa"}], " ", "lStar"}], "]"}]}]}], ";", 
+      RowBox[{"boundAtReference", "=", 
+       RowBox[{"kUpper", " ", 
+        RowBox[{"Exp", "[", 
+         RowBox[{
+          RowBox[{"-", "kappa"}], " ", "referenceLength"}], "]"}]}]}], ";", 
+      RowBox[{"guardedThresholdEstimate", "=", 
+       RowBox[{"prefactorSafety", " ", 
+        RowBox[{"atThreshold", "[", "\"\<bootstrapEstimate\>\"", "]"}]}]}], ";", 
+      RowBox[{"guardedReferenceEstimate", "=", 
+       RowBox[{"prefactorSafety", " ", 
+        RowBox[{"atReference", "[", "\"\<bootstrapEstimate\>\"", "]"}]}]}], ";", 
+      RowBox[{"thresholdRatio", "=", 
+       FractionBox["boundAtThreshold", "guardedThresholdEstimate"]}], ";", 
+      RowBox[{"referenceRatio", "=", 
+       FractionBox["boundAtReference", "guardedReferenceEstimate"]}], ";", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"!", 
+         RowBox[{"TrueQ", "[", 
+          RowBox[{
+           RowBox[{"Min", "[", 
+            RowBox[{"thresholdRatio", ",", "referenceRatio"}], "]"}], "\[GreaterEqual]",
+            "1"}], "]"}]}], ",", 
+        RowBox[{"status", "=", "\"\<reconstructionCheckFailed\>\""}]}], "]"}],
+       ";", 
+      RowBox[{"Association", "[", 
+       RowBox[{
+        RowBox[{"\"\<DeltaP\>\"", "\[Rule]", "deltaP"}], ",", 
+        RowBox[{"\"\<a\>\"", "\[Rule]", 
+         RowBox[{"state", "[", "\"\<a\>\"", "]"}]}], ",", 
+        RowBox[{"\"\<omega\>\"", "\[Rule]", "om"}], ",", 
+        RowBox[{"\"\<kappa\>\"", "\[Rule]", "kappa"}], ",", 
+        RowBox[{"\"\<LStar\>\"", "\[Rule]", "lStar"}], ",", 
+        RowBox[{"\"\<rawB0\>\"", "\[Rule]", "b0"}], ",", 
+        RowBox[{"\"\<rawConstant\>\"", "\[Rule]", 
+         RowBox[{"threshold", "[", "\"\<rawConstant\>\"", "]"}]}], ",", 
+        RowBox[{"\"\<remainderBound\>\"", "\[Rule]", 
+         RowBox[{"threshold", "[", "\"\<delta\>\"", "]"}]}], ",", 
+        RowBox[{"\"\<turningCoefficientUpper\>\"", "\[Rule]", "dUpper"}], ",", 
+        RowBox[{"\"\<scaledPropagationUpper\>\"", "\[Rule]", "hUpper"}], ",", 
+        
+        RowBox[{"\"\<bootstrapFactorUpper\>\"", "\[Rule]", "factorUpper"}], ",", 
+        RowBox[{"\"\<prefactorSafety\>\"", "\[Rule]", 
+         RowBox[{"N", "[", 
+          RowBox[{"prefactorSafety", ",", "20"}], "]"}]}], ",", 
+        RowBox[{"\"\<KRaw\>\"", "\[Rule]", 
+         RowBox[{"N", "[", 
+          RowBox[{"kRaw", ",", "30"}], "]"}]}], ",", 
+        RowBox[{"\"\<KUpper\>\"", "\[Rule]", "kUpper"}], ",", 
+        RowBox[{"\"\<boundAtLStar\>\"", "\[Rule]", 
+         RowBox[{"N", "[", 
+          RowBox[{"boundAtThreshold", ",", "30"}], "]"}]}], ",", 
+        RowBox[{"\"\<boundAtReferenceLength\>\"", "\[Rule]", 
+         RowBox[{"N", "[", 
+          RowBox[{"boundAtReference", ",", "30"}], "]"}]}], ",", 
+        RowBox[{"\"\<referenceLength\>\"", "\[Rule]", 
+         RowBox[{"N", "[", 
+          RowBox[{"referenceLength", ",", "20"}], "]"}]}], ",", 
+        RowBox[{"\"\<bootstrapEstimateAtLStar\>\"", "\[Rule]", 
+         RowBox[{"atThreshold", "[", "\"\<bootstrapEstimate\>\"", "]"}]}], ",", 
+        RowBox[{"\"\<bootstrapEstimateAtReferenceLength\>\"", "\[Rule]", 
+         RowBox[{"atReference", "[", "\"\<bootstrapEstimate\>\"", "]"}]}], ",", 
+        RowBox[{"\"\<thresholdReconstructionRatio\>\"", "\[Rule]", 
+         RowBox[{"N", "[", 
+          RowBox[{"thresholdRatio", ",", "20"}], "]"}]}], ",", 
+        RowBox[{"\"\<referenceReconstructionRatio\>\"", "\[Rule]", 
+         RowBox[{"N", "[", 
+          RowBox[{"referenceRatio", ",", "20"}], "]"}]}], ",", 
+        RowBox[{"\"\<numberOfBSamples\>\"", "\[Rule]", 
+         RowBox[{"Length", "[", "bData", "]"}]}], ",", 
+        RowBox[{"\"\<homoclinicPeak\>\"", "\[Rule]", "peak"}], ",", 
+        RowBox[{"\"\<status\>\"", "\[Rule]", "status"}]}], "]"}]}]}], 
+    "]"}]}]}]], "Input"],
+
+Cell["Fixed-state check at the crossover", "Subsection"],
+
+Cell["Optional single-state calculation near the crossover, Delta P = 0.00744650883536. It does not run the sweep. This decimal loading value is approximate, so the computed LStar need not equal 10 exactly. The pair {183/100, 27/20} is the initial guess for the homoclinic peak; the remaining arguments 10, 41, and 11/10 specify the reference length, sample count, and prefactor safety factor.", "Text"],
+
+Cell[BoxData[{
+ RowBox[{"DateList", "[", "]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"wp", "=", "60"}], ";", 
+  RowBox[{"rootWorkingPrecision", "=", "45"}], ";", 
+  RowBox[{"accuracyGoal", "=", "20"}], ";", 
+  RowBox[{"precisionGoal", "=", "20"}], ";", 
+  RowBox[{"deltaPStar", "=", "0.00744650883536`"}], ";", 
+  RowBox[{"kBifurcationData", "=", 
+   RowBox[{"finiteDomainBifurcationData", "[", 
+    RowBox[{"10", ",", "0"}], "]"}]}], ";", 
+  RowBox[{"kTargetStateCore", "=", 
+   RowBox[{"stateAtPressure", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"kBifurcationData", "[", "\"\<Pcritical\>\"", "]"}], "-", 
+      "deltaPStar"}], ",", "0", ",", "1.50076`", ",", 
+     RowBox[{
+      RowBox[{"kBifurcationData", "[", "\"\<saddleState\>\"", "]"}], 
+      "[", "\"\<lambda\>\"", "]"}]}], "]"}]}], ";", 
+  RowBox[{"kTargetState", "=", 
+   RowBox[{"Association", "[", 
+    RowBox[{
+     RowBox[{"\"\<DeltaP\>\"", "\[Rule]", 
+      RowBox[{
+       RowBox[{"kBifurcationData", "[", "\"\<Pcritical\>\"", "]"}], "-", 
+       RowBox[{"kTargetStateCore", "[", "\"\<P\>\"", "]"}]}]}], ",", 
+     RowBox[{"\"\<state\>\"", "\[Rule]", "kTargetStateCore"}]}], "]"}]}], ";", 
+  RowBox[{"kTargetResult", "=", 
+   RowBox[{"bsKUpperAtState", "[", 
+    RowBox[{"kTargetState", ",", 
+     RowBox[{"{", 
+      RowBox[{
+       FractionBox["183", "100"], ",", 
+       FractionBox["27", "20"]}], "}"}], ",", "10", ",", "41", ",", 
+     FractionBox["11", "10"]}], "]"}]}], ";", 
+  RowBox[{"Dataset", "[", 
+   RowBox[{"{", 
+    RowBox[{"KeyTake", "[", 
+     RowBox[{"kTargetResult", ",", 
+      RowBox[{"{", 
+       RowBox[{"\"\<DeltaP\>\"", ",", "\"\<a\>\"", ",", "\"\<omega\>\"", 
+        ",", "\"\<LStar\>\"", ",", "\"\<KRaw\>\"", ",", "\"\<KUpper\>\"", 
+        ",", "\"\<boundAtLStar\>\"", ",", "\"\<boundAtReferenceLength\>\"", 
+        ",", "\"\<bootstrapEstimateAtReferenceLength\>\"", 
+        ",", "\"\<referenceReconstructionRatio\>\"", ",", "\"\<status\>\""}], 
+       "}"}]}], "]"}], "}"}], "]"}]}], "\[IndentingNewLine]", 
+ RowBox[{"DateList", "[", "]"}]}], "Input"],
+
+Cell["Post-threshold sweep", "Subsection"],
+
+Cell["The definition cell below sets up the sweep but does not start it. The separate call bsKPrefactorSweepRun[] starts or resumes the calculation. The default resume setting is True. Files are written beside the notebook: membrane-K-prefactor-L10-checkpoint.wl (saved results for resuming) and membrane-K-prefactor-L10.csv (tabulated results).", "Text"],
+
+Cell["The sweep selects loading states at or beyond the prescribed crossover and records K(a) and the bound at L = 10. Results are saved after each completed state. Save this notebook to a writable directory before running. Resume uses the checkpoint in that directory; use a separate directory whenever model or numerical settings change, since the existing resume check does not compare all settings.", "Text"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"Clear", "[", 
+   RowBox[{
+   "bsKPrefactorSweepRun", ",", "bsKCSVCell", ",", "kPrefactorSweepData", ",",
+     "kSuccessfulRows", ",", "kErrorAtL10Data", ",", "errorData"}], "]"}], ";", 
+  RowBox[{"kPrefactorOutputDirectory", "=", 
+   RowBox[{"NotebookDirectory", "[", "]"}]}], ";", 
+  RowBox[{"kPrefactorCheckpointPath", "=", 
+   RowBox[{"FileNameJoin", "[", 
+    RowBox[{"{", 
+     RowBox[{
+     "kPrefactorOutputDirectory", 
+      ",", "\"\<membrane-K-prefactor-L10-checkpoint.wl\>\""}], "}"}], "]"}]}],
+   ";", 
+  RowBox[{"kPrefactorCSVPath", "=", 
+   RowBox[{"FileNameJoin", "[", 
+    RowBox[{"{", 
+     RowBox[{
+     "kPrefactorOutputDirectory", 
+      ",", "\"\<membrane-K-prefactor-L10.csv\>\""}], "}"}], "]"}]}], ";", 
+  RowBox[{
+   RowBox[{"bsKCSVCell", "[", "x_", "]"}], ":=", 
+   RowBox[{"Which", "[", 
+    RowBox[{
+     RowBox[{"MissingQ", "[", "x", "]"}], ",", "\"\<\>\"", ",", 
+     RowBox[{"NumericQ", "[", "x", "]"}], ",", 
+     RowBox[{"ToString", "[", 
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"N", "[", 
+         RowBox[{"x", ",", " ", "18"}], "]"}],
+        ShowStringCharacters->True,
+        NumberMarks->True],
+       InputForm[
+        N[x, 18]],
+       AutoDelete->True,
+       Editable->True], "]"}], ",", "True", ",", 
+     RowBox[{"ToString", "[", 
+      InterpretationBox[
+       StyleBox["x",
+        ShowStringCharacters->True,
+        NumberMarks->True],
+       InputForm[x],
+       AutoDelete->True,
+       Editable->True], "]"}]}], "]"}]}], ";", 
+  RowBox[{
+   RowBox[{"bsKPrefactorSweepRun", "[", 
+    RowBox[{
+     RowBox[{"statesIn_", ":", "Automatic"}], ",", 
+     RowBox[{"resume_", ":", "True"}], ",", 
+     RowBox[{"referenceLength_", ":", "10"}], ",", 
+     RowBox[{"bSampleCount_", ":", "41"}], ",", 
+     RowBox[{"prefactorSafety_", ":", 
+      FractionBox["11", "10"]}]}], "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"states", ",", "old", ",", 
+       RowBox[{"peakGuess", "=", 
+        RowBox[{"{", 
+         RowBox[{
+          FractionBox["183", "100"], ",", 
+          FractionBox["27", "20"]}], "}"}]}], ",", "result", ",", "row", ",", 
+       "csvHeader", ",", "csvRows", ",", 
+       RowBox[{"deltaPStarLocal", "=", "0.00744650883536`"}]}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"wp", "=", "60"}], ";", 
+      RowBox[{"rootWorkingPrecision", "=", "45"}], ";", 
+      RowBox[{"accuracyGoal", "=", "20"}], ";", 
+      RowBox[{"precisionGoal", "=", "20"}], ";", 
+      RowBox[{"states", "=", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"statesIn", "===", "Automatic"}], ",", 
+         RowBox[{"Select", "[", 
+          RowBox[{
+           RowBox[{"bsSourceStates", "[", "]"}], ",", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"N", "[", 
+              RowBox[{"#1", "[", "\"\<DeltaP\>\"", "]"}], "]"}], "\[GreaterEqual]", 
+             RowBox[{"deltaPStarLocal", "-", 
+              FractionBox["1", 
+               SuperscriptBox["10", "12"]]}]}], "&"}]}], "]"}], ",", 
+         "statesIn"}], "]"}]}], ";", 
+      RowBox[{"states", "=", 
+       RowBox[{"SortBy", "[", 
+        RowBox[{"states", ",", 
+         RowBox[{
+          RowBox[{"N", "[", 
+           RowBox[{"#1", "[", "\"\<DeltaP\>\"", "]"}], "]"}], "&"}]}], 
+        "]"}]}], ";", 
+      RowBox[{"Print", "[", 
+       RowBox[{"\"\<K-prefactor post-threshold states: \>\"", ",", 
+        RowBox[{"Length", "[", "states", "]"}]}], "]"}], ";", 
+      RowBox[{"old", "=", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"TrueQ", "[", "resume", "]"}], "&&", 
+          RowBox[{"FileExistsQ", "[", "kPrefactorCheckpointPath", "]"}]}], ",", 
+         RowBox[{"Quiet", "[", 
+          RowBox[{"Get", "[", "kPrefactorCheckpointPath", "]"}], "]"}], ",", 
+         RowBox[{"{", "}"}]}], "]"}]}], ";", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"!", 
+         RowBox[{"ListQ", "[", "old", "]"}]}], ",", 
+        RowBox[{"old", "=", 
+         RowBox[{"{", "}"}]}]}], "]"}], ";", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{
+          RowBox[{"Length", "[", "old", "]"}], ">", 
+          RowBox[{"Length", "[", "states", "]"}]}], "||", 
+         RowBox[{"!", 
+          RowBox[{"And", "@@", 
+           RowBox[{"Table", "[", 
+            RowBox[{
+             RowBox[{"TrueQ", "[", 
+              RowBox[{
+               RowBox[{"Abs", "[", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{
+                  "old", "\[LeftDoubleBracket]", "j", 
+                   "\[RightDoubleBracket]"}], "[", "\"\<DeltaP\>\"", "]"}], "-", 
+                 RowBox[{
+                  RowBox[{
+                  "states", "\[LeftDoubleBracket]", "j", 
+                   "\[RightDoubleBracket]"}], "[", "\"\<DeltaP\>\"", "]"}]}], 
+                "]"}], "<", 
+               FractionBox["1", 
+                SuperscriptBox["10", "8"]]}], "]"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"j", ",", 
+               RowBox[{"Length", "[", "old", "]"}]}], "}"}]}], "]"}]}]}]}], ",", 
+        RowBox[{
+         RowBox[{"Print", "[", 
+          
+          RowBox[{"\"\<Checkpoint does not match the present state list. \>\"",
+            ",", "\"\<Rename or remove the checkpoint before starting a new \
+sweep.\>\""}], "]"}], ";", 
+         RowBox[{"Return", "[", "$Failed", "]"}]}]}], "]"}], ";", 
+      RowBox[{"kPrefactorSweepData", "=", "old"}], ";", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{
+          RowBox[{"Length", "[", "old", "]"}], ">", "0"}], "&&", 
+         RowBox[{"AssociationQ", "[", 
+          RowBox[{"Last", "[", "old", "]"}], "]"}], "&&", 
+         RowBox[{"KeyExistsQ", "[", 
+          RowBox[{
+           RowBox[{"Last", "[", "old", "]"}], ",", "\"\<homoclinicPeak\>\""}],
+           "]"}]}], ",", 
+        RowBox[{"peakGuess", "=", 
+         RowBox[{
+          RowBox[{"Last", "[", "old", "]"}], "[", "\"\<homoclinicPeak\>\"", 
+          "]"}]}]}], "]"}], ";", 
+      RowBox[{"csvHeader", "=", 
+       RowBox[{"{", 
+        RowBox[{"\"\<DeltaP\>\"", ",", "\"\<a\>\"", ",", "\"\<omega\>\"", 
+         ",", "\"\<LStar\>\"", ",", "\"\<KRaw\>\"", ",", "\"\<KUpper\>\"", 
+         ",", "\"\<errorUpperAtL10\>\"", ",", "\"\<bootstrapEstimateAtL10\>\"",
+          ",", "\"\<turningCoefficientUpper\>\"", 
+         ",", "\"\<scaledPropagationUpper\>\"", 
+         ",", "\"\<bootstrapFactorUpper\>\"", 
+         ",", "\"\<reconstructionRatioAtL10\>\"", ",", "\"\<status\>\""}], 
+        "}"}]}], ";", 
+      RowBox[{"Do", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"row", "=", 
+          RowBox[{
+          "states", "\[LeftDoubleBracket]", "j", "\[RightDoubleBracket]"}]}], 
+         ";", 
+         RowBox[{"result", "=", 
+          RowBox[{"bsKUpperAtState", "[", 
+           RowBox[{
+           "row", ",", "peakGuess", ",", "referenceLength", ",", 
+            "bSampleCount", ",", "prefactorSafety"}], "]"}]}], ";", 
+         RowBox[{"Print", "[", 
+          RowBox[{"\"\<state \>\"", ",", "j", ",", "\"\</\>\"", ",", 
+           RowBox[{"Length", "[", "states", "]"}], ",", "\"\<: DeltaP = \>\"",
+            ",", 
+           RowBox[{"N", "[", 
+            RowBox[{
+             RowBox[{"row", "[", "\"\<DeltaP\>\"", "]"}], ",", "8"}], "]"}], 
+           ",", "\"\<, K(a) = \>\"", ",", 
+           RowBox[{"Lookup", "[", 
+            RowBox[{"result", ",", "\"\<KUpper\>\"", ",", 
+             RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}], "]"}], 
+           ",", "\"\<, E10 = \>\"", ",", 
+           RowBox[{"Lookup", "[", 
+            RowBox[{"result", ",", "\"\<boundAtReferenceLength\>\"", ",", 
+             RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}], "]"}], 
+           ",", "\"\<, status = \>\"", ",", 
+           RowBox[{"result", "[", "\"\<status\>\"", "]"}]}], "]"}], ";", 
+         RowBox[{"If", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"MemberQ", "[", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{"\"\<success\>\"", 
+                ",", "\"\<reconstructionCheckFailed\>\""}], "}"}], ",", 
+              RowBox[{"result", "[", "\"\<status\>\"", "]"}]}], "]"}], "&&", 
+            RowBox[{"KeyExistsQ", "[", 
+             RowBox[{"result", ",", "\"\<homoclinicPeak\>\""}], "]"}]}], ",", 
+           
+           RowBox[{"peakGuess", "=", 
+            RowBox[{"result", "[", "\"\<homoclinicPeak\>\"", "]"}]}]}], "]"}],
+          ";", 
+         RowBox[{"AppendTo", "[", 
+          RowBox[{"kPrefactorSweepData", ",", "result"}], "]"}], ";", 
+         RowBox[{"kPrefactorSweepData", ">>", 
+          InterpretationBox["kPrefactorCheckpointPath",
+           kPrefactorCheckpointPath,
+           Editable->False]}], ";", 
+         RowBox[{"csvRows", "=", 
+          RowBox[{"Map", "[", 
+           RowBox[{"bsKCSVCell", ",", 
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"Lookup", "[", 
+                  RowBox[{"#1", ",", "\"\<DeltaP\>\"", ",", 
+                   RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}], 
+                  "]"}], ",", 
+                 RowBox[{"Lookup", "[", 
+                  RowBox[{"#1", ",", "\"\<a\>\"", ",", 
+                   RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}], 
+                  "]"}], ",", 
+                 RowBox[{"Lookup", "[", 
+                  RowBox[{"#1", ",", "\"\<omega\>\"", ",", 
+                   RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}], 
+                  "]"}], ",", 
+                 RowBox[{"Lookup", "[", 
+                  RowBox[{"#1", ",", "\"\<LStar\>\"", ",", 
+                   RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}], 
+                  "]"}], ",", 
+                 RowBox[{"Lookup", "[", 
+                  RowBox[{"#1", ",", "\"\<KRaw\>\"", ",", 
+                   RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}], 
+                  "]"}], ",", 
+                 RowBox[{"Lookup", "[", 
+                  RowBox[{"#1", ",", "\"\<KUpper\>\"", ",", 
+                   RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}], 
+                  "]"}], ",", 
+                 RowBox[{"Lookup", "[", 
+                  RowBox[{"#1", ",", "\"\<boundAtReferenceLength\>\"", ",", 
+                   RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}], 
+                  "]"}], ",", 
+                 RowBox[{"Lookup", "[", 
+                  RowBox[{
+                  "#1", ",", "\"\<bootstrapEstimateAtReferenceLength\>\"", ",", 
+                   RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}], 
+                  "]"}], ",", 
+                 RowBox[{"Lookup", "[", 
+                  RowBox[{"#1", ",", "\"\<turningCoefficientUpper\>\"", ",", 
+                   RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}], 
+                  "]"}], ",", 
+                 RowBox[{"Lookup", "[", 
+                  RowBox[{"#1", ",", "\"\<scaledPropagationUpper\>\"", ",", 
+                   RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}], 
+                  "]"}], ",", 
+                 RowBox[{"Lookup", "[", 
+                  RowBox[{"#1", ",", "\"\<bootstrapFactorUpper\>\"", ",", 
+                   RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}], 
+                  "]"}], ",", 
+                 RowBox[{"Lookup", "[", 
+                  RowBox[{"#1", ",", "\"\<referenceReconstructionRatio\>\"", ",", 
+                   RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}], 
+                  "]"}], ",", 
+                 RowBox[{"Lookup", "[", 
+                  RowBox[{"#1", ",", "\"\<status\>\"", ",", 
+                   RowBox[{"Missing", "[", "\"\<NotAvailable\>\"", "]"}]}], 
+                  "]"}]}], "}"}], "&"}], ")"}], "/@", "kPrefactorSweepData"}],
+             ",", 
+            RowBox[{"{", "2", "}"}]}], "]"}]}], ";", 
+         RowBox[{"Export", "[", 
+          RowBox[{"kPrefactorCSVPath", ",", 
+           RowBox[{"Prepend", "[", 
+            RowBox[{"csvRows", ",", "csvHeader"}], "]"}], 
+           ",", "\"\<CSV\>\""}], "]"}]}], ",", 
+        RowBox[{"{", 
+         RowBox[{"j", ",", 
+          RowBox[{
+           RowBox[{"Length", "[", "old", "]"}], "+", "1"}], ",", 
+          RowBox[{"Length", "[", "states", "]"}]}], "}"}]}], "]"}], ";", 
+      "kPrefactorSweepData"}]}], "]"}]}]}]], "Input"],
+
+Cell["\<\
+Evaluate the next cell to start a new sweep or resume an interrupted one.\
+\>", "Text"],
+
+Cell[BoxData[
+ RowBox[{"kPrefactorSweepData", "=", 
+  RowBox[{"bsKPrefactorSweepRun", "[", "]"}]}]], "Input"],
+
+Cell["After the sweep finishes, evaluate the final cell. kErrorAtL10Data contains {DeltaP, KUpper, boundAtReferenceLength}; errorData contains {DeltaP, boundAtReferenceLength}. The existing selection includes rows with status \"success\" or \"reconstructionCheckFailed\"; consult kPrefactorSweepData for the status of each row. These variables contain approximation-error bounds, not directly measured solution errors.", "Text"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"kSuccessfulRows", "=", 
+   RowBox[{"Select", "[", 
+    RowBox[{"kPrefactorSweepData", ",", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"AssociationQ", "[", "#1", "]"}], "&&", 
+       RowBox[{"MemberQ", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          
+          RowBox[{"\"\<success\>\"", 
+           ",", "\"\<reconstructionCheckFailed\>\""}], "}"}], ",", 
+         RowBox[{"#1", "[", "\"\<status\>\"", "]"}]}], "]"}]}], "&"}]}], 
+    "]"}]}], ";", 
+  RowBox[{"kErrorAtL10Data", "=", 
+   RowBox[{"SortBy", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"#1", "[", "\"\<DeltaP\>\"", "]"}], ",", 
+          RowBox[{"#1", "[", "\"\<KUpper\>\"", "]"}], ",", 
+          RowBox[{"#1", "[", "\"\<boundAtReferenceLength\>\"", "]"}]}], "}"}],
+         "&"}], ")"}], "/@", "kSuccessfulRows"}], ",", "First"}], "]"}]}], ";", 
+  RowBox[{"errorData", "=", 
+   RowBox[{"kErrorAtL10Data", "\[LeftDoubleBracket]", 
+    RowBox[{"All", ",", 
+     RowBox[{"{", 
+      RowBox[{"1", ",", "3"}], "}"}]}], "\[RightDoubleBracket]"}]}], ";", 
+  RowBox[{"Dataset", "[", 
+   RowBox[{
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{"Association", "[", 
+       RowBox[{
+        RowBox[{"\"\<DeltaP\>\"", "\[Rule]", 
+         RowBox[{
+         "#1", "\[LeftDoubleBracket]", "1", "\[RightDoubleBracket]"}]}], ",", 
+        
+        RowBox[{"\"\<K(a)\>\"", "\[Rule]", 
+         RowBox[{
+         "#1", "\[LeftDoubleBracket]", "2", "\[RightDoubleBracket]"}]}], ",", 
+        
+        RowBox[{"\"\<errorUpperAtL10\>\"", "\[Rule]", 
+         RowBox[{
+         "#1", "\[LeftDoubleBracket]", "3", "\[RightDoubleBracket]"}]}]}], 
+       "]"}], "&"}], ")"}], "/@", "kErrorAtL10Data"}], "]"}]}]], "Input"]
+
+},
+WindowTitle -> "Membrane-tube bootstrap: K prefactor and sweep",
+WindowSize -> {1100, 800},
+StyleDefinitions -> "Default.nb"
+]
